@@ -49,6 +49,8 @@ export interface SiteConfig {
   showPlaceholderBadges: boolean;
   /** Footer "Last updated" uses the build date automatically. */
   language: string;
+  /** Google Search Console verification token (the content of its meta tag). */
+  googleSiteVerification: string | null;
 }
 
 export const site: SiteConfig = {
@@ -87,4 +89,5 @@ export const site: SiteConfig = {
   ],
   showPlaceholderBadges: false,
   language: 'en',
+  googleSiteVerification: 'F_Qd_T8zINrry5K4thSChnCucr46BK5cASY5htqRNro',
 };

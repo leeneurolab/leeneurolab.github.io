@@ -1,6 +1,7 @@
 ---
 # Source: PI CV (updated Nov 23, 2026). Personal phone/email intentionally omitted.
 name: Byeongjun Lee
+nameLocal: 이병준
 degree: Ph.D.
 role: pi
 title: Principal Investigator

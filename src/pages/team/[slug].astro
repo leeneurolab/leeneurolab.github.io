@@ -7,6 +7,8 @@ import PlaceholderBadge from '@components/ui/PlaceholderBadge.astro';
 import PublicationList from '@components/publications/PublicationList.astro';
 import MemberLinks from '@components/team/MemberLinks.astro';
 import { getPublications, getLabAuthorNames, displayName } from '@utils/content';
+import { personSchema } from '@utils/schema';
+import { site } from '@config/site';
 
 export async function getStaticPaths() {
   const members = await getCollection('members');
@@ -20,9 +22,23 @@ const { Content } = await render(member);
 const names = new Set([d.name, ...d.authorNames]);
 const pubs = (await getPublications()).filter((p) => p.data.authors.some((a) => names.has(a)));
 const labAuthors = await getLabAuthorNames();
+
+/** The names this person is searched by: English, Korean, lab, institution. */
+const profileDescription = [
+  displayName(member),
+  d.nameLocal,
+  `${d.title}, ${site.name}`,
+  `${site.institution.division}, ${site.institution.name} (${site.institution.shortName})`,
+]
+  .filter(Boolean)
+  .join(' · ');
 ---
 
-<BaseLayout title={displayName(member)} description={`${displayName(member)}, ${d.title}`}>
+<BaseLayout
+  title={`${displayName(member)}${d.nameLocal ? ` (${d.nameLocal})` : ''} · ${site.institution.shortName}`}
+  description={profileDescription}
+  jsonLd={personSchema(member, Astro.site)}
+>
   <div class="container profile">
     <div class="profile__photo">
       <Figure image={d.photo} alt={`Portrait of ${d.name}`} aspect="4 / 5" sizes="(min-width: 64rem) 28vw, 100vw" priority placeholderLabel="Portrait" />

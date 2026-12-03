@@ -7,9 +7,10 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Hero from '@components/home/Hero.astro';
 import About from '@components/home/About.astro';
+import { labSchema } from '@utils/schema';
 ---
 
-<BaseLayout>
+<BaseLayout jsonLd={labSchema(Astro.site)}>
   <Hero />
   <About />
 </BaseLayout>

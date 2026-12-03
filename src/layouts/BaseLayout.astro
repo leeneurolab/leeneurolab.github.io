@@ -16,9 +16,11 @@ interface Props {
   description?: string;
   /** Absolute or imported image URL for social previews. */
   ogImage?: string;
+  /** schema.org JSON-LD for this page (see src/utils/schema.ts). */
+  jsonLd?: Record<string, unknown>;
 }
 
-const { title, description = site.description, ogImage } = Astro.props;
+const { title, description = site.description, ogImage, jsonLd } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImageUrl = ogImage ? new URL(ogImage, Astro.site).href : undefined;
@@ -35,6 +37,11 @@ const ogImageUrl = ogImage ? new URL(ogImage, Astro.site).href : undefined;
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
     <meta name="generator" content={Astro.generator} />
+    {
+      site.googleSiteVerification && (
+        <meta name="google-site-verification" content={site.googleSiteVerification} />
+      )
+    }
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
@@ -43,6 +50,12 @@ const ogImageUrl = ogImage ? new URL(ogImage, Astro.site).href : undefined;
     <meta property="og:url" content={canonical} />
     {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
     <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+
+    {
+      jsonLd && (
+        <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+      )
+    }
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

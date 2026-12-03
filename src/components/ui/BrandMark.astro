@@ -1,8 +1,9 @@
 ---
 /**
- * Lab logo mark (original design for this site).
- * A neuron, soma and axon, forms the letter "L"; the vermilion dot beside it
- * is an immune signal, echoing the tagline "The Immune Language of the Brain".
+ * Lab logo mark (original drawing for this site, after the lab's logo).
+ * A brain in outline; inside it the letter "L" of "Lee" is drawn as a circuit,
+ * with network nodes. The vermilion node is an immune signal reaching the
+ * circuit — the lab's subject in one dot.
  * The same drawing is used for public/favicon.svg; keep them in sync.
  */
 interface Props {
@@ -23,9 +24,20 @@ const { size = 36, tone = 'light', class: className } = Astro.props;
   aria-hidden="true"
   focusable="false"
 >
-  <path class="mark__axon" d="M12 7v20a5 5 0 0 0 5 5h17" />
-  <circle class="mark__soma" cx="12" cy="7.5" r="4.75" />
-  <circle class="mark__signal" cx="25" cy="19.5" r="3.1" />
+  <path
+    class="mark__outline"
+    d="M19.9 8.4c-2-2-5.6-1.7-7.1.7-3.3-.6-6.4 2-6.3 5.3-2.6 1-3.6 4.5-1.8 6.7-1.4 3 .4 6.6 3.6 7.3.3 3 3.3 5.1 6.3 4.3 1.5 1.4 3.8 1.4 5.3 0 3 .8 6-1.3 6.3-4.3 3.2-.7 5-4.3 3.6-7.3 1.8-2.2.8-5.7-1.8-6.7.1-3.3-3-5.9-6.3-5.3-1.5-2.4-5.1-2.7-7.1-.7"
+  />
+  <path class="mark__outline" d="M19.9 32.8c0 2 1 3.5 2.7 4.3" />
+  <path class="mark__fold" d="M19.9 8.6v5.2" />
+  <path class="mark__fold" d="M11.9 14c1.9.6 3 2 3.3 3.8" />
+  <path class="mark__fold" d="M27.9 14c-1.9.6-3 2-3.3 3.8" />
+  <path class="mark__ell" d="M16.9 15.3v9.3h7.4" />
+  <path class="mark__net" d="M13.9 18.4h3M24.3 24.6l3.3 2.3" />
+  <circle class="mark__node" cx="16.9" cy="24.6" r="2" />
+  <circle class="mark__node" cx="12.6" cy="18.4" r="1.6" />
+  <circle class="mark__node" cx="28.2" cy="27.4" r="1.6" />
+  <circle class="mark__signal" cx="24.3" cy="24.6" r="1.8" />
 </svg>
 
 <style>
@@ -34,26 +46,51 @@ const { size = 36, tone = 'light', class: className } = Astro.props;
     flex: none;
   }
 
-  .mark__axon {
+  .mark__outline,
+  .mark__fold,
+  .mark__ell,
+  .mark__net {
     fill: none;
-    stroke-width: 2.8;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
-  .mark--light .mark__axon {
+  .mark__outline {
+    stroke-width: 2.2;
+  }
+
+  .mark__fold {
+    stroke-width: 1.5;
+    opacity: 0.5;
+  }
+
+  .mark__ell {
+    stroke-width: 2.4;
+  }
+
+  .mark__net {
+    stroke-width: 1.4;
+  }
+
+  .mark--light .mark__outline,
+  .mark--light .mark__fold,
+  .mark--light .mark__ell,
+  .mark--light .mark__net {
     stroke: var(--color-accent);
   }
 
-  .mark--light .mark__soma {
+  .mark--light .mark__node {
     fill: var(--color-accent);
   }
 
-  .mark--dark .mark__axon {
+  .mark--dark .mark__outline,
+  .mark--dark .mark__fold,
+  .mark--dark .mark__ell,
+  .mark--dark .mark__net {
     stroke: var(--color-bg);
   }
 
-  .mark--dark .mark__soma {
+  .mark--dark .mark__node {
     fill: var(--color-bg);
   }
 

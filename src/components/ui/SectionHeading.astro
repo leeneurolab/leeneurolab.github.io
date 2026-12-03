@@ -1,0 +1,38 @@
+---
+/** Section label + title, with an optional "view all" link on the right. */
+import ArrowLink from './ArrowLink.astro';
+
+interface Props {
+  label?: string;
+  title?: string;
+  href?: string;
+  linkText?: string;
+  as?: 'h2' | 'h3';
+}
+
+const { label, title, href, linkText = 'View all', as: Tag = 'h2' } = Astro.props;
+---
+
+<header class="sh">
+  <div>
+    {label && <p class="label">{label}</p>}
+    {title && <Tag class="sh__title">{title}</Tag>}
+  </div>
+  {href && <ArrowLink href={href}>{linkText}</ArrowLink>}
+</header>
+
+<style>
+  .sh {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-7);
+  }
+
+  .sh__title {
+    margin-top: var(--space-3);
+    font-size: var(--text-2xl);
+  }
+</style>

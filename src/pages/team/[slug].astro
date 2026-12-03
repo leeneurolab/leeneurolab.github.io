@@ -1,0 +1,216 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Figure from '@components/ui/Figure.astro';
+import ArrowLink from '@components/ui/ArrowLink.astro';
+import PlaceholderBadge from '@components/ui/PlaceholderBadge.astro';
+import PublicationList from '@components/publications/PublicationList.astro';
+import MemberLinks from '@components/team/MemberLinks.astro';
+import { getPublications, getLabAuthorNames, displayName } from '@utils/content';
+
+export async function getStaticPaths() {
+  const members = await getCollection('members');
+  return members.map((member) => ({ params: { slug: member.id }, props: { member } }));
+}
+
+const { member } = Astro.props;
+const d = member.data;
+const { Content } = await render(member);
+
+const names = new Set([d.name, ...d.authorNames]);
+const pubs = (await getPublications()).filter((p) => p.data.authors.some((a) => names.has(a)));
+const labAuthors = await getLabAuthorNames();
+---
+
+<BaseLayout title={displayName(member)} description={`${displayName(member)}, ${d.title}`}>
+  <div class="container profile">
+    <div class="profile__photo">
+      <Figure image={d.photo} alt={`Portrait of ${d.name}`} aspect="4 / 5" sizes="(min-width: 64rem) 28vw, 100vw" priority placeholderLabel="Portrait" />
+    </div>
+
+    <div class="profile__main">
+      <p class="label">{d.status === 'alumni' ? 'Alumni' : 'Team'}</p>
+      <h1 class="profile__name">{displayName(member)}</h1>
+      {d.nameLocal && <p class="profile__local">{d.nameLocal}</p>}
+      <p class="profile__title">{d.title}</p>
+      {d.placeholder && <PlaceholderBadge note={d.placeholderNote} />}
+
+      <div class="profile__links">
+        <MemberLinks member={member} />
+      </div>
+
+      <div class="prose profile__bio">
+        <Content />
+      </div>
+
+      {
+        d.researchInterests.length > 0 && (
+          <section class="profile__section">
+            <h2 class="label">Research interests</h2>
+            <ul class="plain-list profile__list">
+              {d.researchInterests.map((r) => (
+                <li>{r}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <section class="profile__section">
+        <h2 class="label">Education</h2>
+        {
+          d.education.length ? (
+            <ul class="plain-list profile__list">
+              {d.education.map((e) => (
+                <li>
+                  <strong>{e.degree}</strong>
+                  {e.field && `, ${e.field}`} — {e.institution}
+                  {e.year && <span class="meta"> · {e.year}</span>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="meta">[Placeholder] To be added.</p>
+          )
+        }
+      </section>
+
+      {
+        (d.appointments.length > 0 || d.role === 'pi') && (
+          <section class="profile__section">
+            <h2 class="label">Appointments</h2>
+            {d.appointments.length ? (
+              <ul class="plain-list profile__list">
+                {d.appointments.map((a) => (
+                  <li>
+                    <strong>{a.position}</strong>, {a.institution}
+                    {a.period && <span class="meta"> · {a.period}</span>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="meta">[Placeholder] To be added.</p>
+            )}
+          </section>
+        )
+      }
+
+      {
+        d.awards.length > 0 && (
+          <section class="profile__section">
+            <h2 class="label">Awards</h2>
+            <ul class="plain-list profile__list">
+              {d.awards.map((a) => (
+                <li>
+                  <strong>{a.title}</strong>
+                  {a.organization && `, ${a.organization}`}
+                  <span class="meta"> · {a.year}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    pubs.length > 0 && (
+      <section class="container profile__pubs">
+        <h2 class="label">Publications</h2>
+        <PublicationList pubs={pubs} labAuthors={labAuthors} />
+      </section>
+    )
+  }
+
+  <div class="container profile__back">
+    <ArrowLink href="/team">All team members</ArrowLink>
+  </div>
+</BaseLayout>
+
+<style>
+  .profile {
+    display: grid;
+    gap: var(--space-7);
+    padding-top: var(--space-9);
+  }
+
+  @media (min-width: 64rem) {
+    .profile {
+      grid-template-columns: 1fr 2fr;
+      gap: var(--space-9);
+      align-items: start;
+    }
+
+    .profile__photo {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-6));
+    }
+  }
+
+  .profile__photo {
+    max-width: 24rem;
+  }
+
+  .profile__main {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+  }
+
+  .profile__name {
+    font-size: var(--text-3xl);
+  }
+
+  .profile__local {
+    color: var(--color-text-secondary);
+  }
+
+  .profile__title {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-text-secondary);
+  }
+
+  .profile__links {
+    margin-top: var(--space-3);
+  }
+
+  .profile__bio {
+    margin-top: var(--space-5);
+  }
+
+  .profile__section {
+    width: 100%;
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .profile__list {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .profile__list strong {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .profile__section .meta {
+    margin-top: var(--space-3);
+  }
+
+  .profile__pubs {
+    margin-top: var(--space-9);
+  }
+
+  .profile__pubs .label {
+    margin-bottom: var(--space-4);
+  }
+
+  .profile__back {
+    margin-top: var(--space-8);
+  }
+</style>

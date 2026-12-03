@@ -1,0 +1,153 @@
+<!--
+  Generator for the homepage hero illustration (src/assets/images/hero/neuroimmune-illustration.jpg).
+  An original artistic illustration, not experimental data.
+  To re-render: open in Chrome as hero-illustration.html?seed=7 (2800x1600 window),
+  or headless: chrome --headless=new --window-size=2800,1600 --screenshot=hero.png "file:///.../hero-illustration.html?seed=7"
+  Then convert the PNG to JPG and replace the file above. Other seeds give other layouts.
+-->
+<!doctype html>
+<html><head><style>html,body{margin:0;background:#06090d;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// Original generative illustration for the Lee Neurolab hero.
+// Teal neurons (the brain) + vermilion microglia releasing cytokine particles (immune signals).
+const W = 2800, H = 1600;
+const c = document.getElementById('c'); c.width = W; c.height = H;
+const g = c.getContext('2d');
+
+// Seeded PRNG (mulberry32) so the image is reproducible.
+let seed = Number(new URLSearchParams(location.search).get('seed') || 7);
+function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+const R = (a, b) => a + (b - a) * rnd();
+
+// Background: deep blue-black with soft teal haze on the right.
+const bg = g.createRadialGradient(W * 0.68, H * 0.42, 0, W * 0.68, H * 0.42, W * 0.75);
+bg.addColorStop(0, '#0f2a30'); bg.addColorStop(0.45, '#0a1519'); bg.addColorStop(1, '#05080b');
+g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+g.globalCompositeOperation = 'lighter';
+
+function glowDot(x, y, r, color, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${color},${a})`); gr.addColorStop(0.35, `rgba(${color},${a * 0.45})`); gr.addColorStop(1, `rgba(${color},0)`);
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+}
+
+// Recursive, tapering, slightly wandering branch.
+function branch(x, y, ang, len, w, depth, col, alpha, opts = {}) {
+  const steps = Math.max(6, Math.round(len / 9));
+  const pts = [[x, y]];
+  let a = ang;
+  for (let i = 0; i < steps; i++) {
+    a += R(-0.13, 0.13);
+    x += Math.cos(a) * len / steps; y += Math.sin(a) * len / steps;
+    pts.push([x, y]);
+  }
+  // glow pass + core pass
+  for (const [lw, al, blur] of [[w * 4.5, alpha * 0.10, 0], [w * 2, alpha * 0.22, 0], [w, alpha * 0.9, 0]]) {
+    g.strokeStyle = `rgba(${col},${al})`; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let i = 1; i < pts.length; i++) {
+      const t = i / pts.length;
+      g.lineWidth = Math.max(0.6, lw * (1 - t * 0.55));
+      g.beginPath(); g.moveTo(pts[i - 1][0], pts[i - 1][1]); g.lineTo(pts[i][0], pts[i][1]); g.stroke();
+    }
+  }
+  // dendritic spines
+  if (opts.spines && w < 3.2) {
+    for (let i = 2; i < pts.length; i += 2) if (rnd() < 0.22) {
+      const [px, py] = pts[i]; const sa = a + (rnd() < 0.5 ? 1 : -1) * R(1.1, 1.9);
+      const sl = R(4, 9);
+      g.strokeStyle = `rgba(${col},${alpha * 0.7})`; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(sa) * sl, py + Math.sin(sa) * sl); g.stroke();
+      glowDot(px + Math.cos(sa) * sl, py + Math.sin(sa) * sl, 3.2, col, alpha * 0.8);
+    }
+  }
+  if (depth > 0) {
+    const n = rnd() < 0.25 ? 3 : 2;
+    for (let k = 0; k < n; k++) {
+      const spread = R(0.28, 0.75) * (k === 0 ? -1 : 1) * (k === 2 ? 0.2 : 1);
+      branch(x, y, a + spread, len * R(0.58, 0.82), w * 0.68, depth - 1, col, alpha * 0.93, opts);
+    }
+  }
+  return [x, y];
+}
+
+const TEAL = '84,206,214', TEAL_DIM = '60,150,160', PALE = '200,245,245';
+const VERM = '236,110,78', AMBER = '255,176,110';
+
+function neuron(x, y, scale, alpha, axonAng, opts = {}) {
+  const nd = opts.dendrites ?? 6;
+  for (let i = 0; i < nd; i++) {
+    const a = (i / nd) * Math.PI * 2 + R(-0.35, 0.35);
+    if (Math.abs(((a - axonAng + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.5) continue;
+    branch(x, y, a, R(110, 190) * scale, 6.5 * scale, opts.depth ?? 4, opts.col || TEAL, alpha, { spines: opts.spines });
+  }
+  // axon: long, thin, few branches, with terminal boutons
+  const end = branch(x, y, axonAng, (opts.axonLen || 700) * scale, 3.4 * scale, 1, opts.col || TEAL, alpha * 0.85);
+  // soma
+  glowDot(x, y, 70 * scale, opts.col || TEAL, alpha * 0.55);
+  glowDot(x, y, 26 * scale, PALE, alpha * 0.9);
+  return end;
+}
+
+// ---- distant neurons (depth layer) ----
+const far = [[0.30, 0.18, 0.55], [0.12, 0.62, 0.5], [0.52, 0.86, 0.5], [0.93, 0.12, 0.45], [0.97, 0.78, 0.5], [0.44, 0.40, 0.45], [0.06, 0.20, 0.45]];
+for (const [fx, fy, s] of far) neuron(W * fx, H * fy, s, 0.20, R(0, Math.PI * 2), { col: TEAL_DIM, depth: 3, axonLen: 600 });
+
+// ---- mid neurons ----
+neuron(W * 0.93, H * 0.18, 0.75, 0.5, Math.PI * 0.95, { depth: 4, spines: true, axonLen: 520 });
+neuron(W * 0.58, H * 0.66, 0.75, 0.45, Math.PI * 1.75, { depth: 4, spines: true, axonLen: 650 });
+
+// ---- hero neuron ----
+const HX = W * 0.68, HY = H * 0.42;
+neuron(HX, HY, 1.35, 1.0, Math.PI * 0.82, { dendrites: 7, depth: 5, spines: true, axonLen: 820 });
+
+// ---- microglia (immune cells), ramified, warm ----
+function microglia(x, y, s, alpha) {
+  for (let i = 0; i < 7; i++) branch(x, y, (i / 7) * Math.PI * 2 + R(-0.3, 0.3), R(55, 95) * s, 3.4 * s, 3, VERM, alpha);
+  glowDot(x, y, 90 * s, VERM, alpha * 0.6);
+  glowDot(x, y, 20 * s, AMBER, alpha);
+}
+const MX = W * 0.885, MY = H * 0.74;
+microglia(MX, MY, 1.15, 0.95);
+microglia(W * 0.47, H * 0.20, 0.7, 0.55);
+microglia(W * 0.98, H * 0.40, 0.6, 0.4);
+
+// ---- cytokine stream: particles drifting from microglia toward the hero neuron ----
+function stream(x0, y0, x1, y1, n, spread) {
+  for (let i = 0; i < n; i++) {
+    const t = Math.pow(rnd(), 0.8);
+    const bend = Math.sin(t * Math.PI) * 120;
+    const nx = -(y1 - y0), ny = (x1 - x0); const nl = Math.hypot(nx, ny);
+    const x = x0 + (x1 - x0) * t + nx / nl * bend + R(-spread, spread) * (1 - t * 0.5);
+    const y = y0 + (y1 - y0) * t + ny / nl * bend + R(-spread, spread) * (1 - t * 0.5);
+    const r = R(2.5, 7) * (1.2 - t * 0.5);
+    glowDot(x, y, r * 3.2, rnd() < 0.35 ? VERM : AMBER, R(0.35, 0.85) * (1 - t * 0.45));
+  }
+}
+stream(MX, MY, HX + 50, HY + 35, 300, 60);
+stream(W * 0.47, H * 0.20, HX - 40, HY - 50, 90, 50);
+
+// ---- receptor "hits": bright points where signals arrive at the hero neuron ----
+for (let i = 0; i < 12; i++) {
+  const a = R(-0.2, 1.4), d = R(70, 190);
+  glowDot(HX + Math.cos(a) * d, HY + Math.sin(a) * d, R(6, 12), AMBER, 0.55);
+}
+
+// ---- ambient dust / bokeh ----
+for (let i = 0; i < 260; i++) {
+  const x = R(0, W), y = R(0, H);
+  glowDot(x, y, R(1.5, 4), rnd() < 0.85 ? TEAL : AMBER, R(0.08, 0.35));
+}
+for (let i = 0; i < 14; i++) glowDot(R(W * 0.4, W), R(0, H), R(40, 110), TEAL_DIM, R(0.04, 0.09));
+
+// ---- darken lower-left for the title, and vignette ----
+g.globalCompositeOperation = 'source-over';
+const ll = g.createLinearGradient(0, H, W * 0.55, H * 0.25);
+ll.addColorStop(0, 'rgba(5,8,11,0.85)'); ll.addColorStop(0.55, 'rgba(5,8,11,0.25)'); ll.addColorStop(1, 'rgba(5,8,11,0)');
+g.fillStyle = ll; g.fillRect(0, 0, W, H);
+const vg = g.createRadialGradient(W * 0.6, H * 0.45, H * 0.4, W * 0.6, H * 0.45, W * 0.8);
+vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+g.fillStyle = vg; g.fillRect(0, 0, W, H);
+document.title = 'done';
+</script></body></html>

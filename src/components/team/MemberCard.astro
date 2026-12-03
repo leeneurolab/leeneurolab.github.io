@@ -1,0 +1,112 @@
+---
+/** Portrait, name, and position of a current lab member. Links to the profile page. */
+import type { Member } from '@utils/content';
+import Figure from '@components/ui/Figure.astro';
+import PlaceholderBadge from '@components/ui/PlaceholderBadge.astro';
+import MemberLinks from '@components/team/MemberLinks.astro';
+import { withBase } from '@utils/url';
+import { displayName } from '@utils/content';
+
+interface Props {
+  member: Member;
+  featured?: boolean;
+}
+
+const { member, featured = false } = Astro.props;
+const d = member.data;
+const href = withBase(`/team/${member.id}`);
+---
+
+<article class:list={['member', { 'member--featured': featured }]}>
+  <a href={href} class="member__photo" tabindex="-1" aria-hidden="true">
+    <Figure
+      image={d.photo}
+      alt=""
+      aspect="4 / 5"
+      sizes={featured ? '(min-width: 48rem) 30vw, 100vw' : '(min-width: 64rem) 20vw, 50vw'}
+      placeholderLabel="Portrait"
+    />
+  </a>
+  <div class="member__body">
+    <h3 class="member__name">
+      <a href={href}>{displayName(member)}</a>
+    </h3>
+    {d.nameLocal && <p class="member__local">{d.nameLocal}</p>}
+    <p class="member__title">{d.title}</p>
+    {
+      featured && d.researchInterests.length > 0 && (
+        <p class="member__interests">{d.researchInterests.join(' · ')}</p>
+      )
+    }
+    {
+      featured && (
+        <div class="member__links">
+          <MemberLinks member={member} />
+        </div>
+      )
+    }
+    {d.placeholder && featured && <PlaceholderBadge note={d.placeholderNote} />}
+  </div>
+</article>
+
+<style>
+  .member {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  .member--featured {
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 48rem) {
+    .member--featured {
+      grid-template-columns: minmax(14rem, 22rem) 1fr;
+      align-items: end;
+    }
+  }
+
+  .member__photo {
+    display: block;
+    text-decoration: none;
+  }
+
+  .member__body {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .member__name {
+    font-size: var(--text-lg);
+  }
+
+  .member--featured .member__name {
+    font-size: var(--text-2xl);
+  }
+
+  .member__name a {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .member__name a:hover {
+    color: var(--color-accent);
+  }
+
+  .member__local,
+  .member__title {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .member__links {
+    margin-top: var(--space-3);
+  }
+
+  .member__interests {
+    margin-block: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-meta);
+  }
+</style>

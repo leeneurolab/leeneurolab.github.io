@@ -1,0 +1,53 @@
+---
+/** Former members: name, position in the lab, years, and where they are now. */
+import type { Member } from '@utils/content';
+
+interface Props {
+  alumni: Member[];
+}
+
+const { alumni } = Astro.props;
+---
+
+<ul class="alumni plain-list">
+  {
+    alumni.map((m) => (
+      <li class="alumni__row">
+        <span class="alumni__name">{m.data.name}</span>
+        <span class="alumni__role">
+          {m.data.title}
+          {(m.data.start || m.data.end) && `, ${m.data.start ?? ''}–${m.data.end ?? ''}`}
+        </span>
+        <span class="alumni__now">{m.data.currentPosition ?? ''}</span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .alumni__row {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 48rem) {
+    .alumni__row {
+      grid-template-columns: 1fr 1fr 1.5fr;
+      gap: var(--space-5);
+    }
+  }
+
+  .alumni__name {
+    font-family: var(--font-serif);
+    font-size: var(--text-base);
+    color: var(--color-ink);
+  }
+
+  .alumni__role,
+  .alumni__now {
+    color: var(--color-text-secondary);
+  }
+</style>

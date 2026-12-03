@@ -1,0 +1,81 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Figure from '@components/ui/Figure.astro';
+import ArrowLink from '@components/ui/ArrowLink.astro';
+import PlaceholderBadge from '@components/ui/PlaceholderBadge.astro';
+import { getNews } from '@utils/content';
+import { formatDate, isoDate } from '@utils/dates';
+
+export async function getStaticPaths() {
+  const news = await getNews();
+  return news.map((item) => ({ params: { slug: item.id }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const d = item.data;
+const { Content } = await render(item);
+---
+
+<BaseLayout title={d.title} description={d.summary}>
+  <article class="container article">
+    <header class="article__header">
+      <p class="label"><time datetime={isoDate(d.date)}>{formatDate(d.date)}</time></p>
+      <h1 class="article__title">{d.title}</h1>
+      {d.summary && <p class="article__summary">{d.summary}</p>}
+      {d.placeholder && <PlaceholderBadge note={d.placeholderNote} />}
+    </header>
+
+    {
+      d.image && (
+        <Figure image={d.image} alt={d.imageAlt ?? ''} aspect="16 / 9" sizes="(min-width: 64rem) 48rem, 100vw" priority />
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      d.link && (
+        <p>
+          <ArrowLink href={d.link}>Read more</ArrowLink>
+        </p>
+      )
+    }
+
+    <p class="article__back">
+      <ArrowLink href="/news">All news</ArrowLink>
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .article {
+    display: grid;
+    gap: var(--space-7);
+    max-width: calc(48rem + 2 * var(--gutter));
+    padding-top: var(--space-9);
+  }
+
+  .article__header {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  .article__title {
+    font-size: var(--text-3xl);
+  }
+
+  .article__summary {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-text-secondary);
+  }
+
+  .article__back {
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-rule);
+  }
+</style>

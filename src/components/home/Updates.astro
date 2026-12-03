@@ -1,0 +1,74 @@
+---
+/** Selected publications and latest news side by side. */
+import { getPublications, getNews, getLabAuthorNames } from '@utils/content';
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import PublicationItem from '@components/publications/PublicationItem.astro';
+import NewsItem from '@components/news/NewsItem.astro';
+import EmptyState from '@components/ui/EmptyState.astro';
+
+const pubs = await getPublications();
+const selected = (pubs.filter((p) => p.data.selected).length ? pubs.filter((p) => p.data.selected) : pubs).slice(0, 3);
+const news = (await getNews()).slice(0, 4);
+const labAuthors = await getLabAuthorNames();
+---
+
+<section class="section">
+  <div class="container updates">
+    <div>
+      <SectionHeading label="Selected publications" href="/publications" />
+      {
+        selected.length ? (
+          <ol class="stack plain-list">
+            {selected.map((pub) => (
+              <li>
+                <PublicationItem pub={pub} labAuthors={labAuthors} />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <EmptyState message="Publications will be listed here." hint="[Placeholder] No publications have been added yet." />
+        )
+      }
+    </div>
+    <div>
+      <SectionHeading label="News" href="/news" />
+      {
+        news.length ? (
+          <ol class="stack plain-list">
+            {news.map((item) => (
+              <li>
+                <NewsItem item={item} compact />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <EmptyState message="News will appear here." />
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .updates {
+    display: grid;
+    gap: var(--space-9);
+  }
+
+  @media (min-width: 64rem) {
+    .updates {
+      grid-template-columns: 3fr 2fr;
+      gap: var(--space-9);
+    }
+  }
+
+  .stack {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .stack > li + li {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-rule);
+  }
+</style>

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHeader from '@components/ui/PageHeader.astro';
+import GalleryGrid from '@components/gallery/GalleryGrid.astro';
+import EmptyState from '@components/ui/EmptyState.astro';
+import { getGallery } from '@utils/content';
+
+const items = await getGallery();
+---
+
+<BaseLayout title="Gallery">
+  <PageHeader title="Gallery" />
+  <div class="container gallery">
+    {
+      items.length ? (
+        <GalleryGrid items={items} />
+      ) : (
+        <EmptyState message="Images will be added soon." />
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .gallery {
+    padding-top: var(--space-8);
+  }
+</style>

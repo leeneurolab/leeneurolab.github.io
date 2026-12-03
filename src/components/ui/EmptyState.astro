@@ -1,0 +1,35 @@
+---
+/** Shown when a list (publications, gallery, ...) has no entries yet. */
+interface Props {
+  message: string;
+  hint?: string;
+}
+
+const { message, hint } = Astro.props;
+---
+
+<div class="empty">
+  <p class="empty__message">{message}</p>
+  {hint && <p class="empty__hint">{hint}</p>}
+  <slot />
+</div>
+
+<style>
+  .empty {
+    padding: var(--space-6) 0;
+    border-top: 1px dashed var(--color-rule);
+    border-bottom: 1px dashed var(--color-rule);
+  }
+
+  .empty__message {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-text-secondary);
+  }
+
+  .empty__hint {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-meta);
+  }
+</style>

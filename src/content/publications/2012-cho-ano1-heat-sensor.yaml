@@ -1,0 +1,26 @@
+# Source: PI CV (Nov 23, 2026). DOI not yet added.
+title: "The calcium-activated chloride channel anoctamin 1 acts as a heat sensor in nociceptive neurons"
+authors:
+  - "Cho H"
+  - "Yang YD"
+  - "Lee J"
+  - "Lee B"
+  - "Kim T"
+  - "Jang Y"
+  - "Back SK"
+  - "Na HS"
+  - "Harfe BD"
+  - "Wang F"
+  - "Raouf R"
+  - "Wood JN"
+  - "Oh U"
+journal: "Nat Neurosci"
+year: 2012
+volume: "15(7)"
+pages: "1015-1021"
+# doi: 
+type: article
+affiliation: prior
+selected: false
+equalContribution: ["Cho H", "Yang YD"]
+corresponding: []

@@ -1,0 +1,18 @@
+# Copy this file, rename it (convention: YEAR-firstauthor-keyword.yaml,
+# e.g. 2027-lee-cytokine.yaml), and remove the leading underscore.
+title: Full title of the paper
+authors:
+  - First Author
+  - Byeongjun Lee
+journal: Journal Name
+year: 2027
+# volume: "12"
+# pages: "100-110"
+doi: 10.0000/example.doi       # without https://doi.org/
+# url: https://...             # if no DOI
+# pdf: /pdfs/file.pdf          # file placed in public/pdfs/
+type: article                  # article | review | preprint | conference | book-chapter
+affiliation: lab               # lab = this lab; prior = PI's earlier work
+selected: false                # true = featured paper (homepage Updates section, currently off)
+equalContribution: []          # names marked with a dagger
+corresponding: [Byeongjun Lee] # names marked with an asterisk

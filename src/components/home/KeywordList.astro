@@ -1,0 +1,44 @@
+---
+/** Research interests as a quiet typographic list. Edit `keywords` in src/config/site.ts. */
+import { site } from '@config/site';
+---
+
+<section class="section section--subtle" aria-labelledby="interests-label">
+  <div class="container kw">
+    <p class="label" id="interests-label">Research interests</p>
+    <ul class="kw__list plain-list">
+      {site.keywords.map((k) => <li>{k}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .kw {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 64rem) {
+    .kw {
+      grid-template-columns: 1fr 3fr;
+      gap: var(--space-8);
+    }
+  }
+
+  .kw__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    line-height: 1.4;
+    color: var(--color-ink);
+  }
+
+  .kw__list li:not(:last-child)::after {
+    content: '/';
+    margin-inline: 0.6em;
+    color: var(--color-rule);
+    font-weight: 300;
+  }
+</style>

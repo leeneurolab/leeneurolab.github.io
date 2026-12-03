@@ -1,0 +1,125 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHeader from '@components/ui/PageHeader.astro';
+import Figure from '@components/ui/Figure.astro';
+import ArrowLink from '@components/ui/ArrowLink.astro';
+import { getResearch } from '@utils/content';
+import { withBase } from '@utils/url';
+
+export async function getStaticPaths() {
+  const research = await getResearch();
+  return research.map((item, i) => ({
+    params: { slug: item.id },
+    props: { item, index: i + 1, others: research.filter((r) => r.id !== item.id) },
+  }));
+}
+
+const { item, index, others } = Astro.props;
+const { Content } = await render(item);
+const d = item.data;
+---
+
+<BaseLayout title={d.title} description={d.summary}>
+  <PageHeader
+    label={`Research ${String(index).padStart(2, '0')}`}
+    title={d.title}
+    intro={d.summary}
+    placeholder={d.placeholder}
+    placeholderNote={d.placeholderNote}
+  />
+  <div class="container detail">
+    <Figure
+      image={d.image}
+      alt={d.imageAlt ?? ''}
+      credit={d.imageCredit}
+      aspect="16 / 9"
+      sizes="(min-width: 76rem) 76rem, 100vw"
+      priority
+      placeholderLabel={`Image for "${d.title}"`}
+    />
+    <div class="detail__body">
+      {
+        d.keywords.length > 0 && (
+          <aside>
+            <p class="label">Topics</p>
+            <ul class="detail__topics plain-list">
+              {d.keywords.map((k) => (
+                <li>{k}</li>
+              ))}
+            </ul>
+          </aside>
+        )
+      }
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    <nav class="detail__others" aria-label="Other research areas">
+      <p class="label">Other research areas</p>
+      <ul class="plain-list">
+        {
+          others.map((o) => (
+            <li>
+              <a href={withBase(`/research/${o.id}`)}>{o.data.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <ArrowLink href="/research">Research overview</ArrowLink>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .detail {
+    padding-top: var(--space-8);
+  }
+
+  .detail__body {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-8);
+  }
+
+  @media (min-width: 64rem) {
+    .detail__body {
+      grid-template-columns: 1fr 3fr;
+      gap: var(--space-8);
+    }
+  }
+
+  .detail__topics {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .detail__others {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    margin-top: var(--space-9);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .detail__others ul {
+    display: grid;
+    gap: var(--space-2);
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+  }
+
+  .detail__others a {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .detail__others a:hover {
+    color: var(--color-accent);
+  }
+</style>

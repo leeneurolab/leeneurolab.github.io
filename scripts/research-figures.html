@@ -1,0 +1,700 @@
+<!--
+  Generator for the research-area figures in src/assets/images/research/.
+
+  ORIGINAL SCHEMATIC DIAGRAMS drawn for this site, following the panel format of
+  the PI's research plan (light background, lettered panels, English labels,
+  thin rules). Explanatory artwork — not experimental data, not real measurements.
+
+  Scenes:
+    ?scene=1  How a Neuron Reads a Cytokine   -> how-neurons-read-cytokines.png
+    ?scene=2  Routes into the Brain           -> routes-into-the-brain.png
+    ?scene=3  The Anxiety / Depression Switch  -> the-anxiety-switch.png
+
+  The canvas is 4:3 (2000x1500). The site shows the same file at 4:3 and at 16:9,
+  so all content stays inside the vertical band y = 190..1310 (the 16:9 safe area).
+
+  Render headless:
+    chrome --headless=new --window-size=2000,1500 --screenshot=out.png \
+      "file:///.../research-figures.html?scene=1"
+-->
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #ffffff;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script>
+      const W = 2000,
+        H = 1500;
+      const scene = Number(new URLSearchParams(location.search).get('scene') || 1);
+      const c = document.getElementById('c');
+      c.width = W;
+      c.height = H;
+      const g = c.getContext('2d');
+
+      /* palette — matches src/styles/tokens.css */
+      const INK = '#1b1e24',
+        SECOND = '#4d5462',
+        META = '#6f7581',
+        RULE = '#d7dadf',
+        TEAL = '#155e68',
+        TEAL_SOFT = '#cfe3e4',
+        VERM = '#b5533c',
+        VERM_SOFT = '#f0d6cf',
+        SUBTLE = '#f5f5f2',
+        GREY = '#9aa1ab',
+        GREY_SOFT = '#e6e8ea';
+      const FONT = "Inter, 'Segoe UI', Arial, sans-serif";
+
+      /* ---------- primitives ---------- */
+      function txt(s, x, y, o) {
+        o = o || {};
+        g.save();
+        g.font =
+          (o.italic ? 'italic ' : '') + (o.weight || 500) + ' ' + (o.size || 26) + 'px ' + FONT;
+        g.fillStyle = o.col || SECOND;
+        g.textAlign = o.align || 'center';
+        g.textBaseline = o.base || 'middle';
+        const str = o.caps ? String(s).toUpperCase() : String(s);
+        if (o.track) {
+          const al = o.align || 'center';
+          g.textAlign = 'left';
+          let total = 0;
+          for (const ch of str) total += g.measureText(ch).width + o.track;
+          total -= o.track;
+          let cx = al === 'center' ? x - total / 2 : al === 'right' ? x - total : x;
+          for (const ch of str) {
+            g.fillText(ch, cx, y);
+            cx += g.measureText(ch).width + o.track;
+          }
+        } else {
+          g.fillText(str, x, y);
+        }
+        g.restore();
+      }
+      function wrap(s, x, y, maxW, o) {
+        o = o || {};
+        const lh = o.lh || (o.size || 24) * 1.35;
+        g.save();
+        g.font = (o.weight || 500) + ' ' + (o.size || 24) + 'px ' + FONT;
+        const words = String(s).split(' ');
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const t = line ? line + ' ' + w : w;
+          if (g.measureText(t).width > maxW && line) {
+            lines.push(line);
+            line = w;
+          } else line = t;
+        }
+        if (line) lines.push(line);
+        g.restore();
+        lines.forEach((l, i) => txt(l, x, y + i * lh, o));
+        return lines.length * lh;
+      }
+      function stroke(col, w, dash) {
+        g.strokeStyle = col;
+        g.lineWidth = w;
+        g.lineCap = 'round';
+        g.lineJoin = 'round';
+        g.setLineDash(dash || []);
+      }
+      function line(pts, col, w, dash) {
+        stroke(col, w, dash);
+        g.beginPath();
+        g.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+        g.stroke();
+        g.setLineDash([]);
+      }
+      function curve(pts, col, w, dash) {
+        stroke(col, w, dash);
+        g.beginPath();
+        g.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length - 1; i++) {
+          const mx = (pts[i][0] + pts[i + 1][0]) / 2,
+            my = (pts[i][1] + pts[i + 1][1]) / 2;
+          g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+        }
+        g.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+        g.stroke();
+        g.setLineDash([]);
+      }
+      function arrow(x1, y1, x2, y2, col, w, dash) {
+        col = col || INK;
+        w = w || 3;
+        line(
+          [
+            [x1, y1],
+            [x2, y2],
+          ],
+          col,
+          w,
+          dash
+        );
+        const a = Math.atan2(y2 - y1, x2 - x1),
+          h = 14 + w * 2;
+        g.fillStyle = col;
+        g.beginPath();
+        g.moveTo(x2, y2);
+        g.lineTo(x2 - h * Math.cos(a - 0.4), y2 - h * Math.sin(a - 0.4));
+        g.lineTo(x2 - h * Math.cos(a + 0.4), y2 - h * Math.sin(a + 0.4));
+        g.closePath();
+        g.fill();
+      }
+      function rrect(x, y, w, h, r, fill, strokeCol, lw) {
+        g.beginPath();
+        g.moveTo(x + r, y);
+        g.arcTo(x + w, y, x + w, y + h, r);
+        g.arcTo(x + w, y + h, x, y + h, r);
+        g.arcTo(x, y + h, x, y, r);
+        g.arcTo(x, y, x + w, y, r);
+        g.closePath();
+        if (fill) {
+          g.fillStyle = fill;
+          g.fill();
+        }
+        if (strokeCol) {
+          stroke(strokeCol, lw || 2);
+          g.stroke();
+        }
+      }
+      function dot(x, y, r, col) {
+        g.fillStyle = col;
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fill();
+      }
+      function tag(text, x, y, col, bg, size) {
+        size = size || 22;
+        g.save();
+        g.font = '600 ' + size + 'px ' + FONT;
+        const w = g.measureText(text).width + 34;
+        g.restore();
+        rrect(x - w / 2, y - size - 1, w, size * 2 + 2, 4, bg || '#ffffff', col, 2);
+        txt(text, x, y, { size: size, weight: 600, col: col });
+      }
+
+      /* ---------- frame ---------- */
+      const SAFE_T = 190,
+        SAFE_B = 1310;
+      function panels(n, title) {
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, W, H);
+        txt(title, W / 2, SAFE_T + 34, {
+          size: 30,
+          weight: 700,
+          col: INK,
+          caps: true,
+          track: 3,
+        });
+        const x0 = 92,
+          total = W - 184,
+          gap = 34,
+          pw = (total - gap * (n - 1)) / n,
+          py = SAFE_T + 92,
+          ph = SAFE_B - py - 110;
+        const out = [];
+        for (let i = 0; i < n; i++) {
+          const px = x0 + i * (pw + gap);
+          rrect(px, py, pw, ph, 3, '#ffffff', RULE, 2);
+          out.push({ x: px, y: py, w: pw, h: ph, cx: px + pw / 2 });
+        }
+        return out;
+      }
+      /* n x 2 grid of panels (used for the four entry routes) */
+      function grid(title) {
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, W, H);
+        txt(title, W / 2, SAFE_T + 34, {
+          size: 30,
+          weight: 700,
+          col: INK,
+          caps: true,
+          track: 3,
+        });
+        const x0 = 92,
+          gap = 30,
+          pw = (W - 184 - gap) / 2,
+          py = SAFE_T + 88,
+          ph = (SAFE_B - py - 40 - gap) / 2;
+        const out = [];
+        for (let r = 0; r < 2; r++)
+          for (let i = 0; i < 2; i++) {
+            const px = x0 + i * (pw + gap),
+              pyy = py + r * (ph + gap);
+            rrect(px, pyy, pw, ph, 3, '#ffffff', RULE, 2);
+            out.push({ x: px, y: pyy, w: pw, h: ph, cx: px + pw / 2, cy: pyy + ph / 2 });
+          }
+        return out;
+      }
+      function head(p, letter, heading) {
+        txt(letter, p.x + 26, p.y + 36, { size: 32, weight: 700, col: INK, align: 'left' });
+        wrap(heading, p.cx, p.y + 36, p.w - 120, { size: 25, weight: 700, col: INK });
+      }
+
+      /* ---------- shared drawings ---------- */
+      function membrane(x, y, w) {
+        g.fillStyle = GREY_SOFT;
+        g.fillRect(x, y, w, 30);
+        const n = Math.floor(w / 20);
+        for (let i = 0; i < n; i++) dot(x + 14 + i * 20, y + 15, 6, '#ffffff');
+      }
+      function receptor(x, my, label) {
+        g.fillStyle = TEAL;
+        g.fillRect(x - 9, my - 54, 18, 110);
+        dot(x, my - 78, 26, VERM);
+        txt('IL-17A', x, my - 126, { size: 22, weight: 600, col: VERM });
+        if (label !== false) txt('IL-17RA', x + 94, my - 48, { size: 22, weight: 600, col: TEAL });
+      }
+      /* pyramidal neuron: triangular soma, apical dendrite, basal dendrites, axon */
+      function pyramidal(x, y, s, col, fill) {
+        g.save();
+        g.translate(x, y);
+        g.scale(s, s);
+        /* apical dendrite with two branches */
+        line(
+          [
+            [0, -40],
+            [0, -120],
+          ],
+          col,
+          4
+        );
+        line(
+          [
+            [0, -120],
+            [-34, -170],
+          ],
+          col,
+          3.5
+        );
+        line(
+          [
+            [0, -120],
+            [32, -168],
+          ],
+          col,
+          3.5
+        );
+        line(
+          [
+            [-34, -170],
+            [-54, -196],
+          ],
+          col,
+          3
+        );
+        line(
+          [
+            [32, -168],
+            [52, -194],
+          ],
+          col,
+          3
+        );
+        /* soma */
+        g.beginPath();
+        g.moveTo(0, -46);
+        g.lineTo(38, 34);
+        g.lineTo(-38, 34);
+        g.closePath();
+        g.fillStyle = fill;
+        g.fill();
+        stroke(col, 4);
+        g.stroke();
+        /* basal dendrites */
+        line(
+          [
+            [-34, 34],
+            [-74, 72],
+          ],
+          col,
+          3.5
+        );
+        line(
+          [
+            [34, 34],
+            [74, 72],
+          ],
+          col,
+          3.5
+        );
+        /* axon */
+        line(
+          [
+            [0, 34],
+            [0, 100],
+          ],
+          col,
+          3.5
+        );
+        g.restore();
+      }
+      /* membrane-potential trace with action potentials */
+      function apTrace(x, y, w, n, col) {
+        const pts = [[x, y]];
+        for (let i = 0; i < n; i++) {
+          const sx = x + ((i + 0.5) * w) / n;
+          pts.push(
+            [sx - 18, y],
+            [sx - 7, y - 84],
+            [sx, y - 90],
+            [sx + 7, y - 84],
+            [sx + 15, y + 16],
+            [sx + 26, y]
+          );
+        }
+        pts.push([x + w, y]);
+        line(pts, col, 3.5);
+      }
+      function vessel(x, y, w, h) {
+        /* blood vessel lumen with two walls */
+        g.fillStyle = VERM_SOFT;
+        g.fillRect(x, y, w, h);
+        line(
+          [
+            [x, y],
+            [x + w, y],
+          ],
+          VERM,
+          3
+        );
+        line(
+          [
+            [x, y + h],
+            [x + w, y + h],
+          ],
+          VERM,
+          3
+        );
+      }
+
+      /* =======================================================
+         SCENE 1 — How a neuron reads a cytokine
+         ======================================================= */
+      function scene1() {
+        const [a, b] = panels(2, 'How a neuron reads a cytokine');
+
+        /* a — canonical, in an immune cell */
+        head(a, 'a', 'Immune cell: transcription, over hours');
+        const my = a.y + 220;
+        membrane(a.x + 40, my, a.w - 80);
+        receptor(a.cx - 120, my);
+        txt('Membrane', a.x + 58, my - 26, { size: 21, col: META, align: 'left' });
+        let yy = my + 110;
+        tag('Act1', a.cx - 120, yy, TEAL, SUBTLE);
+        arrow(a.cx - 120, yy + 30, a.cx - 120, yy + 80, INK, 3);
+        tag('TRAF6', a.cx - 120, yy + 116, TEAL, SUBTLE);
+        arrow(a.cx - 120, yy + 146, a.cx - 120, yy + 196, INK, 3);
+        /* nucleus */
+        const nx = a.cx + 10,
+          ny = yy + 330;
+        g.beginPath();
+        g.ellipse(nx, ny, 210, 120, 0, 0, Math.PI * 2);
+        g.fillStyle = SUBTLE;
+        g.fill();
+        stroke(RULE, 3);
+        g.stroke();
+        curve(
+          [
+            [nx - 150, ny + 10],
+            [nx - 80, ny - 34],
+            [nx, ny + 10],
+            [nx + 80, ny - 34],
+            [nx + 150, ny + 10],
+          ],
+          TEAL,
+          4
+        );
+        curve(
+          [
+            [nx - 150, ny + 34],
+            [nx - 80, ny - 10],
+            [nx, ny + 34],
+            [nx + 80, ny - 10],
+            [nx + 150, ny + 34],
+          ],
+          GREY,
+          4
+        );
+        txt('Transcription', nx, ny - 76, { size: 23, weight: 600, col: SECOND });
+        tag('Slow — gene expression', a.cx, a.y + 790, SECOND, SUBTLE, 23);
+
+        /* b — neuronal, fast */
+        head(b, 'b', 'Neuron: excitability, within minutes');
+        const my2 = b.y + 220;
+        membrane(b.x + 40, my2, b.w - 80);
+        receptor(b.cx - 150, my2);
+        const kx = b.cx + 150;
+        g.fillStyle = TEAL_SOFT;
+        g.fillRect(kx - 28, my2 - 16, 56, 62);
+        stroke(TEAL, 3);
+        g.strokeRect(kx - 28, my2 - 16, 56, 62);
+        txt('Ion channel', kx, my2 - 50, { size: 22, weight: 600, col: TEAL });
+        arrow(b.cx - 124, my2 + 80, kx - 40, my2 + 80, INK, 3, [10, 10]);
+        txt('?', b.cx + 10, my2 + 44, { size: 44, weight: 700, col: INK });
+        txt('Fast, non-canonical step — unknown', b.cx, my2 + 128, { size: 23, col: META });
+        /* whole-cell recording: before and after IL-17A */
+        const tx = b.x + 150,
+          tw = b.w - 230;
+        txt('Baseline', b.x + 70, b.y + 470, { size: 22, weight: 600, col: META, align: 'left' });
+        apTrace(tx, b.y + 540, tw, 3, GREY);
+        txt('+ IL-17A', b.x + 70, b.y + 650, { size: 22, weight: 600, col: VERM, align: 'left' });
+        apTrace(tx, b.y + 720, tw, 7, TEAL);
+        txt('Firing rate up', b.x + b.w - 80, b.y + 782, {
+          size: 23,
+          weight: 600,
+          col: TEAL,
+          align: 'right',
+        });
+        tag('Fast — excitability', b.cx - 60, b.y + 862, TEAL, '#ffffff', 23);
+      }
+
+      /* =======================================================
+         SCENE 2 — Routes into the brain
+         ======================================================= */
+      function scene2() {
+        const p = grid('How a peripheral cytokine reaches the brain');
+        const letters = ['a', 'b', 'c', 'd'];
+        const heads = [
+          'Blood–brain barrier',
+          'Meninges',
+          'Choroid plexus',
+          'Circumventricular organs',
+        ];
+        p.forEach((q, i) => head(q, letters[i], heads[i]));
+
+        /* a — loosened tight junctions */
+        const a = p[0];
+        vessel(a.x + 60, a.y + 150, a.w - 120, 110);
+        for (let i = 0; i < 10; i++) dot(a.x + 96 + i * 42, a.y + 180 + (i % 3) * 24, 9, VERM);
+        for (let i = 0; i < 4; i++) {
+          const gx = a.x + 130 + i * 86;
+          arrow(gx, a.y + 262, gx, a.y + 330, VERM, 3);
+        }
+        txt('loosened tight junctions', a.x + a.w - 70, a.y + 300, {
+          size: 21,
+          col: META,
+          align: 'right',
+        });
+        g.fillStyle = TEAL_SOFT;
+        g.fillRect(a.x + 60, a.y + 340, a.w - 120, 70);
+        txt('Brain tissue', a.cx, a.y + 375, { size: 22, weight: 600, col: TEAL });
+        txt('IL-17A in the blood', a.x + 60, a.y + 132, {
+          size: 21,
+          weight: 600,
+          col: VERM,
+          align: 'left',
+        });
+
+        /* b — immune cells in the subarachnoid space */
+        const b = p[1];
+        const bandY = b.y + 140,
+          bandH = 140;
+        g.fillStyle = SUBTLE;
+        g.fillRect(b.x + 60, bandY, b.w - 120, bandH);
+        stroke(RULE, 3);
+        g.strokeRect(b.x + 60, bandY, b.w - 120, bandH);
+        txt('CSF, subarachnoid space', b.x + 78, bandY + 26, {
+          size: 22,
+          weight: 600,
+          col: SECOND,
+          align: 'left',
+        });
+        const tissueY = b.y + 348;
+        for (let i = 0; i < 5; i++) {
+          const cx2 = b.x + 130 + i * 110;
+          /* resident immune cell inside the CSF */
+          dot(cx2, bandY + 92, 22, GREY_SOFT);
+          stroke(TEAL, 3);
+          g.beginPath();
+          g.arc(cx2, bandY + 92, 22, 0, Math.PI * 2);
+          g.stroke();
+          /* secretion toward the brain */
+          arrow(cx2, bandY + 120, cx2, tissueY - 12, VERM, 3);
+          dot(cx2 + 20, bandY + 150, 8, VERM);
+          dot(cx2 - 18, bandY + 186, 8, VERM);
+        }
+        txt('γδ T cells release IL-17A toward the brain', b.x + b.w - 78, bandY + 26, {
+          size: 21,
+          col: META,
+          align: 'right',
+        });
+        g.fillStyle = TEAL_SOFT;
+        g.fillRect(b.x + 60, tissueY, b.w - 120, 62);
+        txt('Brain tissue', b.cx, tissueY + 31, { size: 22, weight: 600, col: TEAL });
+
+        /* c — choroid plexus epithelium */
+        const cq = p[2];
+        for (let i = 0; i < 11; i++) {
+          const ex = cq.x + 78 + i * 66;
+          rrect(ex, cq.y + 230, 56, 80, 4, SUBTLE, GREY, 2);
+        }
+        txt('choroid plexus epithelium', cq.cx, cq.y + 340, { size: 21, col: META });
+        for (let i = 0; i < 3; i++) {
+          const ax2 = cq.x + 170 + i * 180;
+          arrow(ax2, cq.y + 225, ax2, cq.y + 170, VERM, 3);
+          dot(ax2, cq.y + 250, 12, VERM_SOFT);
+        }
+        txt('CSF', cq.x + 70, cq.y + 150, { size: 22, weight: 600, col: TEAL, align: 'left' });
+        for (let i = 0; i < 6; i++) dot(cq.x + 220 + i * 70, cq.y + 148 + (i % 2) * 22, 9, VERM);
+        txt('immune cells and IL-17A cross into the fluid', cq.cx, cq.y + 390, {
+          size: 21,
+          col: META,
+        });
+
+        /* d — leaky capillaries */
+        const d = p[3];
+        /* the CVO itself: brain region with no tight barrier */
+        const cvoX = d.x + d.w * 0.4,
+          cvoW = d.w * 0.5;
+        rrect(cvoX, d.y + 140, cvoW, 300, 8, TEAL_SOFT, TEAL, 3);
+        txt('Circumventricular organ', cvoX + cvoW / 2, d.y + 176, {
+          size: 22,
+          weight: 700,
+          col: TEAL,
+        });
+        txt('e.g. SFO, OVLT — no tight barrier', cvoX + cvoW / 2, d.y + 208, {
+          size: 20,
+          col: TEAL,
+        });
+        /* capillary running into the organ */
+        const vy = d.y + 252;
+        vessel(d.x + 54, vy, cvoX - d.x + 10, 76);
+        stroke(VERM, 3, [12, 10]);
+        g.beginPath();
+        g.moveTo(cvoX + 10, vy);
+        g.lineTo(d.x + d.w - 120, vy);
+        g.moveTo(cvoX + 10, vy + 76);
+        g.lineTo(d.x + d.w - 120, vy + 76);
+        g.stroke();
+        g.setLineDash([]);
+        for (let i = 0; i < 5; i++) dot(d.x + 96 + i * 60, vy + 24 + (i % 2) * 30, 9, VERM);
+        arrow(d.x + 70, vy - 34, cvoX + 40, vy - 34, VERM, 3);
+        txt('IL-17A in the blood', d.x + 60, vy - 74, {
+          size: 21,
+          weight: 600,
+          col: VERM,
+          align: 'left',
+        });
+        /* leaking out into the organ */
+        for (let i = 0; i < 3; i++) {
+          const lx = cvoX + 80 + i * 100;
+          arrow(lx, vy + 66, lx, vy + 124, VERM, 3);
+          dot(lx + 28, vy + 150, 9, VERM);
+        }
+        txt('leaky capillaries', cvoX + cvoW / 2, vy + 178, {
+          size: 21,
+          weight: 600,
+          col: VERM,
+        });
+      }
+
+      /* =======================================================
+         SCENE 3 — The anxiety / depression switch: on, off, and one hub
+         ======================================================= */
+      function scene3() {
+        const [a, b] = panels(2, 'The anxiety / depression switch');
+
+        /* a — time course */
+        head(a, 'a', 'On at onset, off at resolution');
+        const gx = a.x + 90,
+          gw = a.w - 180,
+          gy = a.y + 400,
+          gh = 230;
+        line(
+          [
+            [gx, gy - gh],
+            [gx, gy],
+            [gx + gw, gy],
+          ],
+          RULE,
+          3
+        );
+        const cA = [],
+          cB = [];
+        for (let i = 0; i <= 50; i++) {
+          const t = i / 50,
+            x = gx + t * gw;
+          cA.push([x, gy - gh * Math.exp(-Math.pow((t - 0.28) / 0.18, 2))]);
+          cB.push([x, gy - gh * 0.86 * Math.exp(-Math.pow((t - 0.74) / 0.2, 2))]);
+        }
+        line(cA, VERM, 4);
+        line(cB, TEAL, 4);
+        tag('IL-17A', gx + gw * 0.28, gy - gh - 46, VERM);
+        tag('IL-10', gx + gw * 0.76, gy - gh * 0.86 - 46, TEAL);
+        txt('onset', gx + 16, gy + 40, { size: 21, col: META, align: 'left' });
+        txt('Inflammation', gx + gw / 2, gy + 40, { size: 22, col: META });
+        txt('resolution', gx + gw - 16, gy + 40, { size: 21, col: META, align: 'right' });
+        /* anxiety bar */
+        const sy = gy + 110;
+        txt('Anxiety / Depression', gx, sy + 22, { size: 22, weight: 600, col: SECOND, align: 'left' });
+        rrect(gx, sy + 50, gw, 36, 3, SUBTLE, RULE, 2);
+        g.fillStyle = VERM_SOFT;
+        g.fillRect(gx + 2, sy + 52, gw * 0.52, 32);
+        txt('on', gx + gw * 0.26, sy + 68, { size: 21, weight: 600, col: VERM });
+        txt('off', gx + gw * 0.78, sy + 68, { size: 21, weight: 600, col: META });
+        /* failure */
+        const fy = sy + 140;
+        rrect(gx, fy, gw, 36, 3, '#ffffff', RULE, 2);
+        stroke(VERM, 3, [9, 9]);
+        g.strokeRect(gx + 1, fy + 1, gw - 2, 34);
+        txt('switch stays on', a.cx, fy + 18, { size: 21, weight: 600, col: VERM });
+        wrap(
+          'A late or weak handover from IL-17A to IL-10 leaves anxiety and depression in place after the inflammation is gone.',
+          a.cx,
+          fy + 96,
+          a.w - 120,
+          { size: 23, col: META }
+        );
+
+        /* b — convergence hub */
+        head(b, 'b', 'Many inflammations, one hub');
+        const sources = ['Skin inflammation', 'Bacterial challenge', 'Viral infection'];
+        const hx = b.x + 650,
+          hcy = b.y + 540;
+        sources.forEach((s, i) => {
+          const sy2 = b.y + 196 + i * 92;
+          rrect(b.x + 44, sy2 - 31, 250, 62, 3, SUBTLE, RULE, 2);
+          wrap(s, b.x + 169, sy2, 230, { size: 21, weight: 600, col: SECOND });
+          arrow(b.x + 306, sy2, hx - 198, hcy - 76 + i * 36, VERM, 3);
+        });
+        /* hub: receptor-defined neurons */
+        txt('Amygdala (BLAa)', hx, hcy - 168, { size: 23, weight: 700, col: INK });
+        g.beginPath();
+        g.ellipse(hx, hcy, 185, 125, 0, 0, Math.PI * 2);
+        g.fillStyle = TEAL_SOFT;
+        g.fill();
+        stroke(TEAL, 3);
+        g.stroke();
+        pyramidal(hx - 56, hcy + 6, 0.52, TEAL, '#ffffff');
+        pyramidal(hx + 52, hcy + 26, 0.42, TEAL, '#ffffff');
+        txt('IL-17RA⁺ neurons', hx, hcy + 96, { size: 22, weight: 600, col: TEAL });
+        arrow(hx, hcy + 150, hx, hcy + 206, INK, 3);
+        tag('Anxiety / Depression', hx, hcy + 244, VERM, VERM_SOFT, 24);
+        wrap(
+          'Do different forms of inflammation converge on the same receptor-defined neurons?',
+          b.cx,
+          hcy + 330,
+          b.w - 120,
+          { size: 23, col: META }
+        );
+      }
+
+      (scene === 3 ? scene3 : scene === 2 ? scene2 : scene1)();
+    </script>
+  </body>
+</html>

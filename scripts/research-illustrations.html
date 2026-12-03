@@ -1,0 +1,477 @@
+<!--
+  Generator for the research-area figures in src/assets/images/research/.
+  These are ORIGINAL SCHEMATIC DIAGRAMS drawn for this site - explanatory artwork,
+  not experimental data and not real measurements.
+
+  Teal = nervous system, vermilion/amber = immune system, slate = body tissue.
+
+  Scenes:
+    ?scene=1  How Neurons Read Immune Signals      -> reading-immune-signals.jpg
+    ?scene=2  Immune Control of Affective States   -> immune-control-of-affective-states.jpg
+    ?scene=3  Prediction Error and Social Behavior -> prediction-error-and-social-behavior.jpg
+
+  The canvas is 4:3 (2000x1500). The site shows the same file at 4:3 and at 16:9,
+  so all content is kept inside the vertical band y = 190..1310 (the 16:9 safe area).
+
+  Render headless, then convert the PNG to JPG:
+    chrome --headless=new --window-size=2000,1500 --screenshot=out.png "file:///.../research-illustrations.html?scene=1"
+-->
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#06090d;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+const W = 2000, H = 1500;
+const scene = Number(new URLSearchParams(location.search).get('scene') || 1);
+const c = document.getElementById('c'); c.width = W; c.height = H;
+const g = c.getContext('2d');
+
+const TEAL = '84,206,214', PALE = '205,247,247';
+const VERM = '236,110,78', AMBER = '255,176,110', SLATE = '130,155,168';
+const FONT = "'Segoe UI', Inter, Arial, sans-serif";
+
+/* ---------- basics ---------- */
+function bg() {
+  const r = g.createRadialGradient(W * 0.5, H * 0.5, 0, W * 0.5, H * 0.5, W * 0.8);
+  r.addColorStop(0, '#0d2328'); r.addColorStop(0.5, '#091317'); r.addColorStop(1, '#05080b');
+  g.fillStyle = r; g.fillRect(0, 0, W, H);
+}
+function vignette() {
+  const v = g.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, W * 0.78);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.5)');
+  g.fillStyle = v; g.fillRect(0, 0, W, H);
+}
+function glow(x, y, r, col, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, 'rgba(' + col + ',' + a + ')');
+  gr.addColorStop(0.4, 'rgba(' + col + ',' + (a * 0.4) + ')');
+  gr.addColorStop(1, 'rgba(' + col + ',0)');
+  g.save(); g.globalCompositeOperation = 'lighter';
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.restore();
+}
+function dot(x, y, r, col, a) {
+  if (a === undefined) a = 1;
+  glow(x, y, r * 3.4, col, a * 0.55);
+  g.fillStyle = 'rgba(' + col + ',' + a + ')';
+  g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+}
+function stroke(col, w, a, dash) {
+  g.strokeStyle = 'rgba(' + col + ',' + (a === undefined ? 1 : a) + ')';
+  g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.setLineDash(dash || []);
+}
+function line(pts, col, w, a, dash) {
+  stroke(col, w, a, dash); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  g.stroke(); g.setLineDash([]);
+}
+function txt(s, x, y, o) {
+  o = o || {};
+  const size = o.size || 26, weight = o.weight || 500;
+  const col = o.col || 'rgba(255,255,255,0.9)';
+  const align = o.align || 'center', base = o.base || 'middle';
+  const track = o.track || 0;
+  const str = o.caps ? String(s).toUpperCase() : String(s);
+  g.save();
+  g.font = (o.italic ? 'italic ' : '') + weight + ' ' + size + 'px ' + FONT;
+  g.fillStyle = col; g.textBaseline = base;
+  if (track) {
+    g.textAlign = 'left';
+    let total = 0; for (const ch of str) total += g.measureText(ch).width + track;
+    total -= track;
+    let cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+    for (const ch of str) { g.fillText(ch, cx, y); cx += g.measureText(ch).width + track; }
+  } else { g.textAlign = align; g.fillText(str, x, y); }
+  g.restore();
+}
+function txtLines(lines, x, y, o) {
+  o = o || {};
+  const lh = o.lh || (o.size || 26) * 1.35;
+  lines.forEach((l, i) => txt(l, x, y + i * lh, o));
+}
+function arrowHead(x, y, ang, size, col, a) {
+  g.save(); g.translate(x, y); g.rotate(ang);
+  g.fillStyle = 'rgba(' + col + ',' + a + ')';
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(-size, size * 0.42);
+  g.lineTo(-size * 0.72, 0); g.lineTo(-size, -size * 0.42);
+  g.closePath(); g.fill(); g.restore();
+}
+function arrow(x0, y0, x1, y1, o) {
+  o = o || {};
+  const col = o.col || PALE, w = o.w || 4, a = o.a === undefined ? 0.9 : o.a;
+  const head = o.head === undefined ? 20 : o.head, bend = o.bend || 0;
+  stroke(col, w, a, o.dash);
+  g.beginPath(); g.moveTo(x0, y0);
+  let ang;
+  if (bend) {
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    const nx = -(y1 - y0), ny = (x1 - x0), nl = Math.hypot(nx, ny) || 1;
+    const cx = mx + nx / nl * bend, cy = my + ny / nl * bend;
+    g.quadraticCurveTo(cx, cy, x1, y1);
+    ang = Math.atan2(y1 - cy, x1 - cx);
+  } else { g.lineTo(x1, y1); ang = Math.atan2(y1 - y0, x1 - x0); }
+  g.stroke(); g.setLineDash([]);
+  if (head) arrowHead(x1, y1, ang, head, col, a);
+}
+function panelTitle(x, y, n, title, sub) {
+  txt(String(n).padStart(2, '0'), x, y, { size: 22, weight: 700, col: 'rgba(' + AMBER + ',0.95)', track: 3 });
+  txt(title, x, y + 46, { size: 34, weight: 600, col: 'rgba(255,255,255,0.95)' });
+  if (sub) txt(sub, x, y + 88, { size: 23, weight: 400, col: 'rgba(255,255,255,0.55)' });
+}
+function divider(x, y0, y1) { line([[x, y0], [x, y1]], '255,255,255', 1, 0.10); }
+
+/* ---------- reusable pieces ---------- */
+function neuron(x, y, r, o) {
+  o = o || {};
+  const col = o.col || TEAL, a = o.a === undefined ? 1 : o.a;
+  const dend = o.dend || 6, len = o.len || 90;
+  for (let i = 0; i < dend; i++) {
+    const ang = -Math.PI / 2 + (i / dend) * Math.PI * 2 + 0.3;
+    const x1 = x + Math.cos(ang) * (r + len), y1 = y + Math.sin(ang) * (r + len);
+    line([[x + Math.cos(ang) * r, y + Math.sin(ang) * r], [x1, y1]], col, 5, a * 0.75);
+    line([[x1, y1], [x1 + Math.cos(ang + 0.5) * 34, y1 + Math.sin(ang + 0.5) * 34]], col, 3.5, a * 0.6);
+    line([[x1, y1], [x1 + Math.cos(ang - 0.5) * 34, y1 + Math.sin(ang - 0.5) * 34]], col, 3.5, a * 0.6);
+  }
+  glow(x, y, r * 3, col, a * 0.5);
+  g.fillStyle = 'rgba(' + col + ',' + a + ')';
+  g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(' + PALE + ',' + (a * 0.85) + ')';
+  g.beginPath(); g.arc(x - r * 0.15, y - r * 0.1, r * 0.4, 0, Math.PI * 2); g.fill();
+}
+function spikes(x0, x1, y, times, col, o) {
+  o = o || {};
+  const h = o.h || 54, a = o.a === undefined ? 1 : o.a, w = o.w || 4;
+  line([[x0, y], [x1, y]], col, 2.5, a * 0.5);
+  for (const t of times) { const x = x0 + (x1 - x0) * t; line([[x, y], [x, y - h]], col, w, a); }
+}
+const EVEN = n => Array.from({ length: n }, (_, i) => (i + 0.6) / (n + 0.2));
+
+/** Brain, side view, facing right. */
+function brain(cx, cy, s, o) {
+  o = o || {};
+  const col = o.col || TEAL, a = o.a === undefined ? 0.9 : o.a;
+  const P = (x, y) => [cx + x * s, cy + y * s];
+  g.save();
+  g.beginPath();
+  g.moveTo.apply(g, P(-170, 20));
+  g.bezierCurveTo.apply(g, P(-168, -60).concat(P(-120, -112), P(-40, -118)));
+  g.bezierCurveTo.apply(g, P(50, -124).concat(P(140, -92), P(162, -26)));
+  g.bezierCurveTo.apply(g, P(178, 20).concat(P(150, 58), P(104, 70)));
+  g.bezierCurveTo.apply(g, P(60, 82).concat(P(10, 76), P(-26, 92)));
+  g.bezierCurveTo.apply(g, P(-54, 104).concat(P(-86, 110), P(-110, 96)));
+  g.bezierCurveTo.apply(g, P(-146, 76).concat(P(-172, 58), P(-170, 20)));
+  g.closePath();
+  g.fillStyle = 'rgba(' + col + ',0.07)'; g.fill();
+  stroke(col, 4, a); g.stroke();
+  stroke(col, 2.5, a * 0.45);
+  const folds = [
+    [[-120, -40], [-70, -64], [-20, -44]],
+    [[-40, -86], [10, -96], [60, -78]],
+    [[40, -40], [86, -56], [124, -30]],
+    [[-104, 24], [-56, 10], [-6, 28]],
+  ];
+  for (const f of folds) {
+    g.beginPath(); g.moveTo.apply(g, P(f[0][0], f[0][1]));
+    g.quadraticCurveTo.apply(g, P(f[1][0], f[1][1]).concat(P(f[2][0], f[2][1]))); g.stroke();
+  }
+  stroke(col, 3, a * 0.5);
+  g.beginPath(); g.moveTo.apply(g, P(-120, 92));
+  g.quadraticCurveTo.apply(g, P(-150, 120).concat(P(-150, 150))); g.stroke();
+  g.restore();
+}
+
+/** Simple rodent silhouette, side view. dir = 1 faces right. */
+function rodent(cx, cy, s, dir, o) {
+  o = o || {};
+  const col = o.col || SLATE, a = o.a === undefined ? 0.8 : o.a;
+  const P = (x, y) => [cx + x * s * dir, cy + y * s];
+  g.save();
+  // tail first, so the body sits on top of it
+  stroke(col, 4, a * 0.85);
+  g.beginPath(); g.moveTo.apply(g, P(-88, -4));
+  g.bezierCurveTo.apply(g, P(-140, 4).concat(P(-180, -12), P(-190, -44))); g.stroke();
+  // legs
+  line([P(46, -26), P(48, 12)], col, 6, a); line([P(48, 12), P(68, 18)], col, 6, a);
+  line([P(-44, -4), P(-50, 12)], col, 6, a); line([P(-50, 12), P(-28, 18)], col, 6, a);
+  // body
+  g.beginPath();
+  g.moveTo.apply(g, P(-92, -6));
+  g.bezierCurveTo.apply(g, P(-100, -48).concat(P(-54, -72), P(-4, -68)));
+  g.bezierCurveTo.apply(g, P(34, -66).concat(P(56, -76), P(70, -90)));
+  g.bezierCurveTo.apply(g, P(86, -106).concat(P(118, -102), P(126, -80)));
+  g.bezierCurveTo.apply(g, P(132, -64).concat(P(124, -52), P(110, -46)));
+  g.bezierCurveTo.apply(g, P(92, -38).concat(P(66, -34), P(46, -26)));
+  g.bezierCurveTo.apply(g, P(10, -12).concat(P(-46, 0), P(-78, 6)));
+  g.bezierCurveTo.apply(g, P(-94, 9).concat(P(-99, 4), P(-92, -6)));
+  g.closePath();
+  g.fillStyle = 'rgba(' + col + ',' + (a * 0.5) + ')'; g.fill();
+  stroke(col, 3.5, a); g.stroke();
+  // ear and eye
+  g.beginPath(); g.arc(P(90, -88)[0], P(90, -88)[1], 18 * s, 0, Math.PI * 2);
+  g.fillStyle = 'rgba(' + col + ',' + (a * 0.4) + ')'; g.fill();
+  stroke(col, 3, a); g.stroke();
+  dot(P(113, -72)[0], P(113, -72)[1], 5 * s, PALE, a);
+  g.restore();
+}
+
+/* ======================= SCENE 1 ======================= */
+function scene1() {
+  bg();
+  const cx = [350, 1000, 1650];
+  divider(675, 300, 1270); divider(1325, 300, 1270);
+
+  /* A - where it enters */
+  panelTitle(cx[0], 250, 1, 'Where it enters', 'Routes into the brain');
+  brain(cx[0], 700, 0.9, { col: TEAL, a: 0.8 });
+  const entries = [-2.45, -1.25, -0.1, 1.35];
+  entries.forEach((ang, i) => {
+    const x0 = cx[0] + Math.cos(ang) * 255, y0 = 700 + Math.sin(ang) * 185;
+    const x1 = cx[0] + Math.cos(ang) * 150, y1 = 700 + Math.sin(ang) * 108;
+    arrow(x0, y0, x1, y1, { col: AMBER, w: 4.5, a: 0.95, head: 17 });
+    for (let k = 1; k <= 3; k++) dot(x0 + (x0 - x1) * k * 0.26, y0 + (y0 - y1) * k * 0.26, 5.5, VERM, 0.62 - k * 0.13);
+    const bx = x1 - (x1 - x0) * 0.2, by = y1 - (y1 - y0) * 0.2;
+    g.fillStyle = 'rgba(' + AMBER + ',0.95)';
+    g.beginPath(); g.arc(bx, by, 16, 0, Math.PI * 2); g.fill();
+    txt(i + 1, bx, by + 1, { size: 20, weight: 700, col: '#07131a' });
+  });
+  txt('cytokines raised in the body', cx[0], 1000, { size: 22, italic: true, col: 'rgba(255,255,255,0.5)' });
+  txtLines(['1   Blood–brain barrier', '2   Meninges', '3   Choroid plexus', '4   Circumventricular organs'],
+    cx[0] - 230, 1066, { size: 24, align: 'left', col: 'rgba(255,255,255,0.82)', lh: 48 });
+
+  /* B - what it does inside */
+  panelTitle(cx[1], 250, 2, 'What it does inside', 'Receptor to excitability');
+  const my = 720, mx0 = 740, mx1 = 1270;
+  const grdM = g.createLinearGradient(0, my - 16, 0, my + 16);
+  grdM.addColorStop(0, 'rgba(' + TEAL + ',0.30)');
+  grdM.addColorStop(0.5, 'rgba(' + TEAL + ',0.10)');
+  grdM.addColorStop(1, 'rgba(' + TEAL + ',0.30)');
+  g.fillStyle = grdM; g.fillRect(mx0, my - 16, mx1 - mx0, 32);
+  line([[mx0, my - 16], [mx1, my - 16]], TEAL, 3, 0.8);
+  line([[mx0, my + 16], [mx1, my + 16]], TEAL, 3, 0.8);
+  txt('outside', mx0 + 6, my - 44, { size: 19, align: 'left', col: 'rgba(255,255,255,0.4)', caps: true, track: 2 });
+  txt('inside', mx0 + 6, my + 46, { size: 19, align: 'left', col: 'rgba(255,255,255,0.4)', caps: true, track: 2 });
+  const rx = 860;
+  line([[rx, my + 10], [rx, my - 70]], PALE, 7, 0.95);
+  line([[rx, my - 70], [rx - 30, my - 108]], PALE, 7, 0.95);
+  line([[rx, my - 70], [rx + 30, my - 108]], PALE, 7, 0.95);
+  txt('IL-17RA', rx + 52, my - 54, { size: 23, weight: 600, align: 'left', col: 'rgba(255,255,255,0.88)' });
+  dot(rx, my - 122, 20, AMBER, 1);
+  txt('IL-17A', rx, my - 176, { size: 25, weight: 700, col: 'rgba(' + AMBER + ',1)' });
+  for (let i = 0; i < 3; i++) dot(rx - 124 - i * 54, my - 214 + i * 22, 8, VERM, 0.5 - i * 0.12);
+  const chx = 1130;
+  arrow(rx + 18, my + 36, chx - 62, my + 92, { col: AMBER, w: 5, a: 0.95, head: 20, bend: 30, dash: [16, 12] });
+  txt('fast, non-canonical', (rx + chx) / 2 - 6, my + 142, { size: 21, italic: true, col: 'rgba(' + AMBER + ',0.9)' });
+  g.fillStyle = 'rgba(' + PALE + ',0.92)';
+  g.beginPath(); g.roundRect(chx - 44, my - 26, 26, 52, 10); g.fill();
+  g.beginPath(); g.roundRect(chx + 18, my - 26, 26, 52, 10); g.fill();
+  txt('ion channel', chx + 64, my - 46, { size: 23, weight: 600, align: 'left', col: 'rgba(255,255,255,0.88)' });
+  for (let i = 0; i < 5; i++) dot(chx, my - 100 + i * 36, 7, AMBER, 0.85 - i * 0.1);
+  const sy = 1120;
+  txt('excitability', 752, sy - 124, { size: 20, align: 'left', col: 'rgba(255,255,255,0.5)', caps: true, track: 2 });
+  spikes(752, 972, sy, EVEN(3), TEAL, { a: 0.8, h: 46 });
+  txt('before', 862, sy + 46, { size: 21, col: 'rgba(255,255,255,0.5)' });
+  arrow(994, sy - 24, 1056, sy - 24, { col: AMBER, w: 4, a: 0.9, head: 16 });
+  spikes(1078, 1298, sy, EVEN(8), AMBER, { a: 1, h: 62 });
+  txt('after IL-17A', 1188, sy + 46, { size: 21, col: 'rgba(' + AMBER + ',0.95)' });
+  txt('minutes, not hours', cx[1], sy + 108, { size: 22, italic: true, col: 'rgba(255,255,255,0.55)' });
+
+  /* C - when it stops */
+  panelTitle(cx[2], 250, 3, 'When it stops', 'Onset and resolution');
+  const ax0 = 1420, ax1 = 1930, ay = 860, ah = 300;
+  line([[ax0, ay], [ax1, ay]], '255,255,255', 2, 0.25);
+  line([[ax0, ay], [ax0, ay - ah]], '255,255,255', 2, 0.25);
+  txt('time', (ax0 + ax1) / 2, ay + 40, { size: 20, col: 'rgba(255,255,255,0.45)', caps: true, track: 2 });
+  const curve = (peak, width, col) => {
+    const pts = [];
+    for (let i = 0; i <= 120; i++) {
+      const t = i / 120, v = Math.exp(-Math.pow((t - peak) / width, 2));
+      pts.push([ax0 + (ax1 - ax0) * t, ay - v * ah * 0.8]);
+    }
+    line(pts, col, 5, 1);
+  };
+  curve(0.26, 0.16, AMBER);
+  curve(0.64, 0.19, TEAL);
+  txt('IL-17A', ax0 + (ax1 - ax0) * 0.26, ay - ah * 0.8 - 34, { size: 24, weight: 700, col: 'rgba(' + AMBER + ',1)' });
+  txt('IL-10', ax0 + (ax1 - ax0) * 0.64, ay - ah * 0.8 - 34, { size: 24, weight: 700, col: 'rgba(' + TEAL + ',1)' });
+  txt('onset', ax0 + (ax1 - ax0) * 0.16, ay + 78, { size: 21, col: 'rgba(255,255,255,0.6)' });
+  txt('resolution', ax0 + (ax1 - ax0) * 0.72, ay + 78, { size: 21, col: 'rgba(255,255,255,0.6)' });
+  const by = 1140, bh = 46;
+  txt('behavioral state', ax0, by - 92, { size: 20, align: 'left', col: 'rgba(255,255,255,0.5)', caps: true, track: 2 });
+  for (let i = 0; i < 120; i++) {
+    const t = i / 120, on = Math.exp(-Math.pow((t - 0.3) / 0.22, 2));
+    g.fillStyle = 'rgba(' + AMBER + ',' + (0.1 + on * 0.75) + ')';
+    g.fillRect(ax0 + (ax1 - ax0) * t, by, (ax1 - ax0) / 120 + 1, bh);
+  }
+  g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1.5; g.setLineDash([]);
+  g.strokeRect(ax0, by, ax1 - ax0, bh);
+  const fp = [];
+  for (let i = 0; i <= 120; i++) {
+    const t = i / 120, v = Math.min(1, Math.exp(-Math.pow((t - 0.3) / 0.95, 2)));
+    fp.push([ax0 + (ax1 - ax0) * t, by - 16 - v * 40]);
+  }
+  line(fp, VERM, 4, 0.95, [14, 10]);
+  txt('when the switch fails to turn off', ax1, by + 98, { size: 22, italic: true, align: 'right', col: 'rgba(' + VERM + ',0.95)' });
+
+  vignette();
+}
+
+/* ======================= SCENE 2 ======================= */
+function scene2() {
+  bg();
+
+  panelTitle(400, 250, 1, 'Many sources converge', 'Different kinds of inflammation');
+  const srcs = [
+    { y: 560, lab: 'Skin inflammation', icon: 'skin' },
+    { y: 760, lab: 'Bacterial challenge', icon: 'bact' },
+    { y: 960, lab: 'Viral infection', icon: 'virus' },
+  ];
+  const ix = 130;
+  for (const s of srcs) {
+    g.save(); stroke(VERM, 3.5, 0.9);
+    if (s.icon === 'skin') {
+      g.beginPath(); g.roundRect(ix - 34, s.y - 30, 68, 60, 12); g.stroke();
+      for (let i = 0; i < 3; i++) {
+        g.beginPath(); g.moveTo(ix - 22, s.y - 12 + i * 14);
+        g.quadraticCurveTo(ix, s.y - 26 + i * 14, ix + 22, s.y - 12 + i * 14); g.stroke();
+      }
+    } else if (s.icon === 'bact') {
+      g.beginPath(); g.roundRect(ix - 36, s.y - 14, 72, 28, 14); g.stroke();
+      g.beginPath(); g.moveTo(ix - 36, s.y - 14); g.lineTo(ix - 54, s.y - 34);
+      g.moveTo(ix + 36, s.y + 14); g.lineTo(ix + 54, s.y + 34); g.stroke();
+    } else {
+      g.beginPath(); g.arc(ix, s.y, 28, 0, Math.PI * 2); g.stroke();
+      for (let i = 0; i < 8; i++) {
+        const a = i / 8 * Math.PI * 2;
+        g.beginPath(); g.moveTo(ix + Math.cos(a) * 28, s.y + Math.sin(a) * 28);
+        g.lineTo(ix + Math.cos(a) * 44, s.y + Math.sin(a) * 44); g.stroke();
+      }
+    }
+    g.restore();
+    txt(s.lab, ix + 72, s.y, { size: 23, align: 'left', col: 'rgba(255,255,255,0.85)' });
+    // funnel: straight line from each source to a single convergence point
+    line([[452, s.y], [556, 772]], AMBER, 4.5, 0.6);
+  }
+  dot(556, 772, 9, AMBER, 0.9);
+  brain(748, 770, 0.9, { col: TEAL, a: 0.75 });
+  const AX = 782, AY = 812;
+  glow(AX, AY, 104, AMBER, 0.7); dot(AX, AY, 22, AMBER, 1);
+  arrow(570, 775, AX - 36, AY - 10, { col: AMBER, w: 6, a: 1, head: 20 });
+  txt('IL-17A', 638, 726, { size: 26, weight: 700, col: 'rgba(' + AMBER + ',1)' });
+  txt('amygdala', 790, 975, { size: 24, weight: 600, col: 'rgba(' + AMBER + ',1)' });
+  txt('a shared hub?', 748, 1026, { size: 23, italic: true, col: 'rgba(255,255,255,0.6)' });
+
+  divider(1030, 300, 1270);
+
+  panelTitle(1500, 250, 2, 'One circuit, two directions', 'Receptor-defined amygdala neurons');
+  const NX = 1480, NY = 760;
+  neuron(NX, NY, 46, { col: TEAL, a: 0.95, dend: 7, len: 104 });
+  txt('IL-17RA  ·  IL-10RA', NX, NY + 220, { size: 23, weight: 500, col: 'rgba(255,255,255,0.75)' });
+  txt('on the same neurons', NX, NY + 258, { size: 22, italic: true, col: 'rgba(255,255,255,0.5)' });
+
+  arrow(1186, 526, NX - 68, NY - 64, { col: AMBER, w: 6, a: 1, head: 22 });
+  txt('IL-17A', 1156, 492, { size: 30, weight: 700, align: 'right', col: 'rgba(' + AMBER + ',1)' });
+  txt('inflammatory', 1156, 532, { size: 21, align: 'right', col: 'rgba(255,255,255,0.55)' });
+
+  arrow(1186, 994, NX - 68, NY + 64, { col: TEAL, w: 6, a: 1, head: 22 });
+  txt('IL-10', 1156, 1028, { size: 30, weight: 700, align: 'right', col: 'rgba(' + TEAL + ',1)' });
+  txt('anti-inflammatory', 1156, 988, { size: 21, align: 'right', col: 'rgba(255,255,255,0.55)' });
+
+  const ox = 1668;
+  spikes(ox, ox + 250, 566, EVEN(9), AMBER, { a: 1, h: 64 });
+  txt('excitability up', ox + 125, 620, { size: 23, weight: 600, col: 'rgba(' + AMBER + ',1)' });
+  g.beginPath(); g.roundRect(ox + 24, 652, 202, 50, 25);
+  g.fillStyle = 'rgba(' + AMBER + ',0.16)'; g.fill(); stroke(AMBER, 2.5, 0.9); g.stroke();
+  txt('ANXIETY ON', ox + 125, 678, { size: 24, weight: 700, col: 'rgba(' + AMBER + ',1)', track: 1.5 });
+
+  spikes(ox, ox + 250, 956, EVEN(3), TEAL, { a: 0.95, h: 46 });
+  txt('excitability down', ox + 125, 1010, { size: 23, weight: 600, col: 'rgba(' + TEAL + ',1)' });
+  g.beginPath(); g.roundRect(ox + 24, 1042, 202, 50, 25);
+  g.fillStyle = 'rgba(' + TEAL + ',0.16)'; g.fill(); stroke(TEAL, 2.5, 0.9); g.stroke();
+  txt('ANXIETY OFF', ox + 125, 1068, { size: 24, weight: 700, col: 'rgba(' + TEAL + ',1)', track: 1.5 });
+
+  vignette();
+}
+
+/* ======================= SCENE 3 ======================= */
+function scene3() {
+  bg();
+
+  panelTitle(500, 250, 1, 'Error about one’s own movement', 'Predicted versus actual');
+  const M2 = [300, 530], S1 = [706, 530], VPL = [706, 846];
+  stroke(TEAL, 3, 0.28);
+  g.beginPath(); g.moveTo(140, 478); g.bezierCurveTo(300, 398, 620, 398, 860, 478); g.stroke();
+  txt('cortex', 146, 438, { size: 20, align: 'left', col: 'rgba(255,255,255,0.35)', caps: true, track: 2 });
+
+  arrow(M2[0] + 56, M2[1], S1[0] - 68, S1[1], { col: PALE, w: 5, a: 0.9, head: 20 });
+  txt('predicted movement', (M2[0] + S1[0]) / 2, M2[1] - 56, { size: 23, col: 'rgba(255,255,255,0.8)' });
+  txt('(motor command)', (M2[0] + S1[0]) / 2, M2[1] - 22, { size: 20, col: 'rgba(255,255,255,0.45)' });
+
+  arrow(VPL[0], VPL[1] - 58, S1[0], S1[1] + 70, { col: PALE, w: 5, a: 0.9, head: 20 });
+  txt('actual movement', VPL[0] + 60, (VPL[1] + S1[1]) / 2 - 18, { size: 23, align: 'left', col: 'rgba(255,255,255,0.8)' });
+  txt('(proprioception)', VPL[0] + 60, (VPL[1] + S1[1]) / 2 + 16, { size: 20, align: 'left', col: 'rgba(255,255,255,0.45)' });
+
+  arrow(VPL[0], 1082, VPL[0], VPL[1] + 58, { col: SLATE, w: 5, a: 0.85, head: 20 });
+  const mY = 1148;
+  g.save(); stroke(SLATE, 3.5, 0.85);
+  g.beginPath(); g.ellipse(VPL[0], mY, 86, 34, 0, 0, Math.PI * 2); g.stroke();
+  for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(VPL[0] + i * 26, mY - 23); g.lineTo(VPL[0] + i * 26, mY + 23); g.stroke(); }
+  g.restore();
+  txt('muscles and joints', VPL[0], mY + 74, { size: 22, col: 'rgba(255,255,255,0.6)' });
+
+  [[M2, 'M2'], [VPL, 'VPL']].forEach(([p, lab]) => {
+    glow(p[0], p[1], 120, TEAL, 0.4); dot(p[0], p[1], 32, TEAL, 0.95);
+    txt(lab, p[0], p[1], { size: 24, weight: 700, col: '#07131a' });
+  });
+  glow(S1[0], S1[1], 190, AMBER, 0.45);
+  stroke(VERM, 4.5, 1);
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * Math.PI * 2;
+    g.beginPath(); g.moveTo(S1[0] + Math.cos(a) * 64, S1[1] + Math.sin(a) * 64);
+    g.lineTo(S1[0] + Math.cos(a) * (i % 2 ? 96 : 82), S1[1] + Math.sin(a) * (i % 2 ? 96 : 82)); g.stroke();
+  }
+  dot(S1[0], S1[1], 44, PALE, 1);
+  txt('S1DZ', S1[0], S1[1], { size: 25, weight: 700, col: '#07131a' });
+  txt('mismatch =', S1[0] + 170, S1[1] - 128, { size: 24, weight: 600, col: 'rgba(' + VERM + ',1)' });
+  txt('prediction error', S1[0] + 170, S1[1] - 94, { size: 24, weight: 600, col: 'rgba(' + VERM + ',1)' });
+  dot(S1[0] - 78, S1[1] + 80, 13, AMBER, 1);
+  txt('IL-17RA', S1[0] - 98, S1[1] + 84, { size: 21, weight: 600, align: 'right', col: 'rgba(' + AMBER + ',1)' });
+
+  divider(1030, 300, 1270);
+
+  panelTitle(1500, 250, 2, 'The same error, about others', 'Does watching use the same circuit?');
+  const OB = [1300, 940], DE = [1770, 940];
+  rodent(OB[0], OB[1], 1.05, 1, { col: TEAL, a: 0.85 });
+  rodent(DE[0], DE[1], 1.05, -1, { col: SLATE, a: 0.8 });
+  txt('observer', OB[0], OB[1] + 118, { size: 23, weight: 600, col: 'rgba(' + TEAL + ',0.95)' });
+  txt('demonstrator', DE[0], DE[1] + 118, { size: 23, weight: 600, col: 'rgba(255,255,255,0.7)' });
+
+  arrow(OB[0] + 152, OB[1] - 70, DE[0] - 168, DE[1] - 70, { col: PALE, w: 4, a: 0.6, head: 18, dash: [14, 12] });
+  txt('watches', (OB[0] + DE[0]) / 2, OB[1] - 108, { size: 22, italic: true, col: 'rgba(255,255,255,0.6)' });
+
+  glow(DE[0], 714, 96, VERM, 0.5);
+  g.beginPath(); g.arc(DE[0], 714, 32, 0, Math.PI * 2);
+  g.fillStyle = 'rgba(' + VERM + ',0.95)'; g.fill();
+  txt('!', DE[0], 716, { size: 36, weight: 800, col: '#1a0a06' });
+  txt('does something', DE[0], 600, { size: 22, col: 'rgba(255,255,255,0.75)' });
+  txt('unexpected', DE[0], 636, { size: 23, weight: 600, col: 'rgba(' + VERM + ',1)' });
+
+  brain(OB[0] - 10, 636, 0.5, { col: TEAL, a: 0.6 });
+  const SB = [OB[0] + 24, 622];
+  glow(SB[0], SB[1], 110, AMBER, 0.55);
+  stroke(VERM, 3.5, 1);
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2;
+    g.beginPath(); g.moveTo(SB[0] + Math.cos(a) * 32, SB[1] + Math.sin(a) * 32);
+    g.lineTo(SB[0] + Math.cos(a) * 50, SB[1] + Math.sin(a) * 50); g.stroke();
+  }
+  dot(SB[0], SB[1], 19, PALE, 1);
+  txt('S1DZ', SB[0] + 72, SB[1] - 44, { size: 21, weight: 700, align: 'left', col: 'rgba(255,255,255,0.9)' });
+  arrow(DE[0] - 70, 686, SB[0] + 86, SB[1] + 10, { col: VERM, w: 4, a: 0.75, head: 18, bend: -54, dash: [14, 12] });
+  txt('the same error signal?', 1500, 1152, { size: 26, weight: 600, italic: true, col: 'rgba(255,255,255,0.82)' });
+  txt('and is it needed to learn by watching?', 1500, 1198, { size: 22, col: 'rgba(255,255,255,0.5)' });
+
+  vignette();
+}
+
+({ 1: scene1, 2: scene2, 3: scene3 })[scene]();
+document.title = 'done';
+</script></body></html>

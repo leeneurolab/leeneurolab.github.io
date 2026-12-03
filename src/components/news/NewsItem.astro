@@ -1,0 +1,82 @@
+---
+/** One news entry in a list: date, category, headline, summary. */
+import type { News } from '@utils/content';
+import PlaceholderBadge from '@components/ui/PlaceholderBadge.astro';
+import { formatDate, isoDate } from '@utils/dates';
+import { withBase } from '@utils/url';
+
+interface Props {
+  item: News;
+  compact?: boolean;
+}
+
+const { item, compact = false } = Astro.props;
+const d = item.data;
+const categoryLabel: Record<string, string> = {
+  paper: 'Publication',
+  award: 'Award',
+  member: 'People',
+  talk: 'Talk',
+  event: 'Event',
+  funding: 'Funding',
+  lab: 'Lab',
+};
+---
+
+<article class:list={['news', { 'news--compact': compact }]}>
+  <p class="news__meta">
+    <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
+    <span class="news__cat">{categoryLabel[d.category]}</span>
+  </p>
+  <h3 class="news__title">
+    <a href={withBase(`/news/${item.id}`)}>{d.title}</a>
+  </h3>
+  {!compact && d.summary && <p class="news__summary">{d.summary}</p>}
+  {d.placeholder && <PlaceholderBadge note={compact ? undefined : d.placeholderNote} />}
+</article>
+
+<style>
+  .news {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .news__meta {
+    display: flex;
+    gap: var(--space-3);
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
+    color: var(--color-meta);
+  }
+
+  .news__cat {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+    color: var(--color-signal);
+  }
+
+  .news__title {
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  .news--compact .news__title {
+    font-size: var(--text-base);
+    font-family: var(--font-serif);
+  }
+
+  .news__title a {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .news__title a:hover {
+    color: var(--color-accent);
+  }
+
+  .news__summary {
+    color: var(--color-text-secondary);
+    max-width: var(--measure);
+  }
+</style>

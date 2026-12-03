@@ -1,0 +1,63 @@
+---
+/**
+ * Lab logo mark (original design for this site).
+ * A neuron, soma and axon, forms the letter "L"; the vermilion dot beside it
+ * is an immune signal, echoing the tagline "The Immune Language of the Brain".
+ * The same drawing is used for public/favicon.svg; keep them in sync.
+ */
+interface Props {
+  size?: number;
+  /** `light` for light backgrounds, `dark` for the dark hero / dark areas. */
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+
+const { size = 36, tone = 'light', class: className } = Astro.props;
+---
+
+<svg
+  class:list={['mark', `mark--${tone}`, className]}
+  width={size}
+  height={size}
+  viewBox="0 0 40 40"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path class="mark__axon" d="M12 7v20a5 5 0 0 0 5 5h17" />
+  <circle class="mark__soma" cx="12" cy="7.5" r="4.75" />
+  <circle class="mark__signal" cx="25" cy="19.5" r="3.1" />
+</svg>
+
+<style>
+  .mark {
+    display: block;
+    flex: none;
+  }
+
+  .mark__axon {
+    fill: none;
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mark--light .mark__axon {
+    stroke: var(--color-accent);
+  }
+
+  .mark--light .mark__soma {
+    fill: var(--color-accent);
+  }
+
+  .mark--dark .mark__axon {
+    stroke: var(--color-bg);
+  }
+
+  .mark--dark .mark__soma {
+    fill: var(--color-bg);
+  }
+
+  .mark__signal {
+    fill: var(--color-signal);
+  }
+</style>

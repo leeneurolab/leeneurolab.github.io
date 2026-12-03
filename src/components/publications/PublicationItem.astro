@@ -1,0 +1,125 @@
+---
+/**
+ * One citation. Lab members (from src/content/members) are shown in bold;
+ * † marks equal contribution and * marks corresponding authors.
+ */
+import type { Publication } from '@utils/content';
+import PlaceholderBadge from '@components/ui/PlaceholderBadge.astro';
+import { withBase } from '@utils/url';
+
+interface Props {
+  pub: Publication;
+  labAuthors: Set<string>;
+}
+
+const { pub, labAuthors } = Astro.props;
+const d = pub.data;
+const doiUrl = d.doi ? `https://doi.org/${d.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//, '')}` : undefined;
+const mainUrl = doiUrl ?? d.url;
+const typeLabel: Record<string, string> = {
+  review: 'Review',
+  preprint: 'Preprint',
+  conference: 'Conference',
+  'book-chapter': 'Book chapter',
+};
+---
+
+<article class="pub">
+  <h3 class="pub__title">
+    {
+      mainUrl ? (
+        <a href={mainUrl} target="_blank" rel="noopener noreferrer">
+          {d.title}
+        </a>
+      ) : (
+        d.title
+      )
+    }
+  </h3>
+  <p class="pub__authors">
+    {
+      d.authors.map((name, i) => (
+        <>
+          {labAuthors.has(name) ? <strong>{name}</strong> : name}
+          {d.equalContribution.includes(name) && <sup>†</sup>}
+          {d.corresponding.includes(name) && <sup>*</sup>}
+          {i < d.authors.length - 1 && ', '}
+        </>
+      ))
+    }
+  </p>
+  <p class="pub__venue">
+    <em>{d.journal}</em>
+    {d.volume && <> {d.volume}</>}
+    {d.pages && <>, {d.pages}</>}
+    {' '}({d.year})
+    {typeLabel[d.type] && <span class="pub__type">{typeLabel[d.type]}</span>}
+  </p>
+  {
+    (doiUrl || d.pdf || d.note) && (
+      <p class="pub__links">
+        {doiUrl && (
+          <a href={doiUrl} target="_blank" rel="noopener noreferrer">
+            DOI
+          </a>
+        )}
+        {d.pdf && <a href={withBase(d.pdf)}>PDF</a>}
+        {d.note && <span>{d.note}</span>}
+      </p>
+    )
+  }
+  {d.placeholder && <PlaceholderBadge note={d.placeholderNote} />}
+</article>
+
+<style>
+  .pub {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .pub__title {
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  .pub__title a {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .pub__title a:hover {
+    color: var(--color-accent);
+  }
+
+  .pub__authors {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .pub__authors strong {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .pub__venue {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .pub__type {
+    margin-left: var(--space-3);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-signal);
+  }
+
+  .pub__links {
+    display: flex;
+    gap: var(--space-4);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+</style>

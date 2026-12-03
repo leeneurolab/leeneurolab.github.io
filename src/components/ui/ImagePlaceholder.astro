@@ -1,0 +1,43 @@
+---
+/** Neutral block that stands in for an image that has not been provided yet. */
+interface Props {
+  label?: string;
+  /** CSS aspect-ratio, e.g. "3 / 2". Omit to fill the parent. */
+  aspect?: string;
+  tone?: 'light' | 'dark';
+}
+
+const { label = 'Image to be added', aspect, tone = 'light' } = Astro.props;
+---
+
+<div
+  class:list={['ph', `ph--${tone}`]}
+  style={aspect ? `aspect-ratio: ${aspect}` : undefined}
+  role="img"
+  aria-label={`Placeholder: ${label}`}
+>
+  <span class="ph__text">[Placeholder] {label}</span>
+</div>
+
+<style>
+  .ph {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: var(--space-4);
+    background: var(--color-placeholder-bg);
+    color: var(--color-placeholder-ink);
+    text-align: center;
+  }
+
+  .ph--dark {
+    background: var(--color-hero-bg);
+    color: rgb(255 255 255 / 0.45);
+  }
+
+  .ph__text {
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
+  }
+</style>

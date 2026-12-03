@@ -1,0 +1,61 @@
+---
+/** Publications grouped under year headings. */
+import type { Publication } from '@utils/content';
+import { groupByYear } from '@utils/content';
+import PublicationItem from './PublicationItem.astro';
+
+interface Props {
+  pubs: Publication[];
+  labAuthors: Set<string>;
+}
+
+const { pubs, labAuthors } = Astro.props;
+const years = groupByYear(pubs);
+---
+
+<div class="pub-list">
+  {
+    years.map(([year, items]) => (
+      <section class="pub-year" aria-labelledby={`y-${year}`}>
+        <h3 class="pub-year__label" id={`y-${year}`}>
+          {year}
+        </h3>
+        <ol class="pub-year__items plain-list">
+          {items.map((pub) => (
+            <li>
+              <PublicationItem pub={pub} labAuthors={labAuthors} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .pub-year {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  @media (min-width: 48rem) {
+    .pub-year {
+      grid-template-columns: 8rem 1fr;
+      gap: var(--space-6);
+    }
+  }
+
+  .pub-year__label {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-meta);
+  }
+
+  .pub-year__items {
+    display: grid;
+    gap: var(--space-6);
+  }
+</style>

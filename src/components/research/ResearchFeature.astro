@@ -1,0 +1,97 @@
+---
+/** Large image + text block for one research area (research overview page). */
+import type { Research } from '@utils/content';
+import Figure from '@components/ui/Figure.astro';
+import ArrowLink from '@components/ui/ArrowLink.astro';
+import PlaceholderBadge from '@components/ui/PlaceholderBadge.astro';
+
+interface Props {
+  item: Research;
+  index: number;
+  reverse?: boolean;
+}
+
+const { item, index, reverse = false } = Astro.props;
+const d = item.data;
+---
+
+<article class:list={['feature', { 'feature--reverse': reverse }]} id={item.id}>
+  <Figure
+    class="feature__figure"
+    image={d.image}
+    alt={d.imageAlt ?? ''}
+    credit={d.imageCredit}
+    aspect="4 / 3"
+    sizes="(min-width: 64rem) 55vw, 100vw"
+    placeholderLabel={`Image for "${d.title}"`}
+  />
+  <div class="feature__text">
+    <p class="label">{String(index).padStart(2, '0')}</p>
+    <h2 class="feature__title">{d.title}</h2>
+    <p class="feature__summary">{d.summary}</p>
+    {
+      d.keywords.length > 0 && (
+        <ul class="feature__keywords plain-list">
+          {d.keywords.map((k) => (
+            <li>{k}</li>
+          ))}
+        </ul>
+      )
+    }
+    <ArrowLink href={`/research/${item.id}`}>Read more</ArrowLink>
+    {d.placeholder && <PlaceholderBadge label="Draft text" />}
+  </div>
+</article>
+
+<style>
+  .feature {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  @media (min-width: 64rem) {
+    .feature {
+      grid-template-columns: 7fr 5fr;
+      gap: var(--space-8);
+    }
+
+    .feature--reverse {
+      grid-template-columns: 5fr 7fr;
+    }
+
+    .feature--reverse :global(.feature__figure) {
+      order: 2;
+    }
+  }
+
+  .feature__text {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  .feature__title {
+    font-size: var(--text-2xl);
+  }
+
+  .feature__summary {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    color: var(--color-text-secondary);
+  }
+
+  .feature__keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-meta);
+  }
+
+  .feature__keywords li:not(:last-child)::after {
+    content: '·';
+    margin-left: var(--space-4);
+  }
+</style>

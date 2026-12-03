@@ -1,0 +1,114 @@
+---
+/** Full-bleed scientific image with lab name and tagline. Edit in src/config/site.ts. */
+import { Image } from 'astro:assets';
+import { site } from '@config/site';
+import ImagePlaceholder from '@components/ui/ImagePlaceholder.astro';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__media">
+    {
+      site.hero.image ? (
+        <Image
+          src={site.hero.image}
+          alt={site.hero.imageAlt}
+          widths={[800, 1400, 2000, 2600].filter((w) => w <= site.hero.image!.width)}
+          sizes="100vw"
+          loading="eager"
+          fetchpriority="high"
+          style={site.hero.imagePosition ? `object-position: ${site.hero.imagePosition}` : undefined}
+        />
+      ) : (
+        <ImagePlaceholder tone="dark" label="Hero image — set hero.image in src/config/site.ts" />
+      )
+    }
+  </div>
+  <div class="hero__scrim" aria-hidden="true"></div>
+  <div class="container hero__content">
+    <p class="hero__inst">{site.institution.division} · {site.institution.name}</p>
+    <h1 class="hero__title" id="hero-title">{site.name}</h1>
+    <p class="hero__tagline">{site.tagline}</p>
+  </div>
+  {site.hero.imageCredit && <p class="hero__credit">{site.hero.imageCredit}</p>}
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: min(82vh, 52rem);
+    color: #fff;
+    background: var(--color-hero-bg);
+    overflow: hidden;
+  }
+
+  .hero__media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero__media :global(.ph) {
+    align-items: start;
+    justify-items: end;
+    padding: var(--space-5) var(--gutter);
+  }
+
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(12 14 18 / 0.72) 0%, rgb(12 14 18 / 0.2) 45%, transparent 70%);
+  }
+
+  .hero__content {
+    position: relative;
+    padding-block: var(--space-9) clamp(3rem, 2rem + 5vw, 6rem);
+    animation: rise 700ms var(--ease) both;
+  }
+
+  .hero__inst {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.78);
+  }
+
+  .hero__title {
+    max-width: 16ch;
+    margin-top: var(--space-4);
+    font-size: var(--text-display);
+    font-weight: 400;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+
+  .hero__tagline {
+    margin-top: var(--space-4);
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    font-style: italic;
+    color: rgb(255 255 255 / 0.88);
+  }
+
+  .hero__credit {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--space-3);
+    font-size: 0.6875rem;
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+</style>

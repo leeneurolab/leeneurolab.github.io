@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHeader from '@components/ui/PageHeader.astro';
+import ArrowLink from '@components/ui/ArrowLink.astro';
+---
+
+<BaseLayout title="Page not found">
+  <PageHeader label="404" title="Page not found" intro="The page you are looking for does not exist or has moved." />
+  <div class="container" style="padding-top: var(--space-6)">
+    <ArrowLink href="/">Back to the homepage</ArrowLink>
+  </div>
+</BaseLayout>

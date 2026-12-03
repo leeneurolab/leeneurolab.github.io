@@ -1,0 +1,96 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHeader from '@components/ui/PageHeader.astro';
+import MemberCard from '@components/team/MemberCard.astro';
+import AlumniList from '@components/team/AlumniList.astro';
+import ArrowLink from '@components/ui/ArrowLink.astro';
+import { getMemberGroups } from '@utils/content';
+
+const { groups, alumni } = await getMemberGroups();
+const onlyPi = groups.length === 1 && groups[0]?.heading === 'Principal Investigator';
+---
+
+<BaseLayout title="Team">
+  <PageHeader label="Team" title="People" />
+  <div class="container">
+    {
+      groups.map((g) => {
+        const isPi = g.heading === 'Principal Investigator';
+        return (
+          <section class="group" aria-labelledby={`g-${g.heading}`}>
+            <h2 class="group__heading label" id={`g-${g.heading}`}>
+              {g.heading}
+            </h2>
+            <ul class:list={['plain-list', isPi ? 'group__pi' : 'group__grid']}>
+              {g.members.map((m) => (
+                <li>
+                  <MemberCard member={m} featured={isPi} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })
+    }
+
+    {
+      onlyPi && (
+        <section class="group">
+          <h2 class="group__heading label">Lab members</h2>
+          <p class="recruiting">
+            The lab is currently forming. We are recruiting researchers at all levels.
+          </p>
+          <ArrowLink href="/join">Join us</ArrowLink>
+        </section>
+      )
+    }
+
+    {
+      alumni.length > 0 && (
+        <section class="group" aria-labelledby="g-alumni">
+          <h2 class="group__heading label" id="g-alumni">
+            Alumni
+          </h2>
+          <AlumniList alumni={alumni} />
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .group {
+    padding-top: var(--space-8);
+  }
+
+  .group__heading {
+    margin-bottom: var(--space-6);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .group__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-7) var(--space-5);
+  }
+
+  @media (min-width: 48rem) {
+    .group__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .group__grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .recruiting {
+    margin-bottom: var(--space-4);
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-text-secondary);
+  }
+</style>

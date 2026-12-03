@@ -1,0 +1,15 @@
+---
+/**
+ * Home page: hero + About only (PI's choice, Dec 2026).
+ * Other home sections are still available in src/components/home/
+ * (ResearchOverview, KeywordList, Updates, JoinBand) and can be added back here.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Hero from '@components/home/Hero.astro';
+import About from '@components/home/About.astro';
+---
+
+<BaseLayout>
+  <Hero />
+  <About />
+</BaseLayout>

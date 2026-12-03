@@ -1,0 +1,49 @@
+---
+/**
+ * Small label marking unfinished content.
+ * Hidden everywhere when `showPlaceholderBadges` is false in src/config/site.ts.
+ */
+import { site } from '@config/site';
+
+interface Props {
+  note?: string;
+  label?: string;
+}
+
+const { note, label = 'Placeholder' } = Astro.props;
+---
+
+{
+  site.showPlaceholderBadges && (
+    <span class="badge" title={note}>
+      <span class="badge__label">{label}</span>
+      {note && <span class="badge__note">{note}</span>}
+    </span>
+  )
+}
+
+<style>
+  .badge {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    color: var(--color-placeholder-ink);
+  }
+
+  .badge__label {
+    padding: 0.1em 0.5em;
+    border: 1px dashed currentColor;
+    border-radius: var(--radius);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .badge__note {
+    font-style: italic;
+  }
+</style>

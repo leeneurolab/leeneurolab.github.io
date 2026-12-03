@@ -1,0 +1,8 @@
+# Copy, rename, and remove the leading underscore.
+image: ../../assets/images/gallery/example.jpg   # path relative to this file
+alt: Describe what the image shows
+caption: Optional caption
+credit: Photographer or rights holder   # required
+date: 2027-03-01
+category: science   # science | lab-life | events
+order: 100

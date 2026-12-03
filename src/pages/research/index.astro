@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHeader from '@components/ui/PageHeader.astro';
+import ResearchFeature from '@components/research/ResearchFeature.astro';
+import { site } from '@config/site';
+import { getResearch } from '@utils/content';
+
+const research = await getResearch();
+---
+
+<BaseLayout title="Research" description={site.mission[0]}>
+  <PageHeader label="Research" title="How immune signals shape the brain" intro={site.mission[0]} />
+  <div class="container research">
+    {research.map((item, i) => <ResearchFeature item={item} index={i + 1} reverse={i % 2 === 1} />)}
+  </div>
+</BaseLayout>
+
+<style>
+  .research {
+    display: grid;
+    gap: var(--space-section);
+    padding-top: var(--space-9);
+  }
+</style>

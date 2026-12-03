@@ -1,0 +1,47 @@
+---
+/** Understated recruitment prompt. Text comes from src/content/pages/join.md. */
+import { getEntry } from 'astro:content';
+import ArrowLink from '@components/ui/ArrowLink.astro';
+
+const join = await getEntry('pages', 'join');
+---
+
+<section class="section section--subtle" aria-labelledby="join-heading">
+  <div class="container join">
+    <div>
+      <p class="label">Join us</p>
+      <h2 class="join__title" id="join-heading">We are building the team.</h2>
+    </div>
+    <div class="join__body">
+      {join?.data.intro && <p>{join.data.intro}</p>}
+      <ArrowLink href="/join">Open positions</ArrowLink>
+    </div>
+  </div>
+</section>
+
+<style>
+  .join {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 64rem) {
+    .join {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-8);
+      align-items: end;
+    }
+  }
+
+  .join__title {
+    margin-top: var(--space-3);
+    font-size: var(--text-2xl);
+  }
+
+  .join__body {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    color: var(--color-text-secondary);
+  }
+</style>

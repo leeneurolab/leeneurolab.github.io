@@ -1,0 +1,49 @@
+---
+/** Mission statement. Text comes from `mission` in src/config/site.ts. */
+import { site } from '@config/site';
+import ArrowLink from '@components/ui/ArrowLink.astro';
+---
+
+<section class="section about" aria-labelledby="about-label">
+  <div class="container about__grid">
+    <p class="label" id="about-label">About</p>
+    <div class="about__text">
+      {site.mission.map((p, i) => <p class:list={{ about__lead: i === 0 }}>{p}</p>)}
+      <ArrowLink href="/research">Our research</ArrowLink>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 64rem) {
+    .about__grid {
+      grid-template-columns: 1fr 3fr;
+      gap: var(--space-8);
+    }
+  }
+
+  .about__text {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+    max-width: 52rem;
+  }
+
+  .about__text p {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+  }
+
+  .about__text .about__lead {
+    font-size: var(--text-2xl);
+    line-height: 1.3;
+    color: var(--color-ink);
+  }
+</style>

@@ -131,6 +131,8 @@ const publications = defineCollection({
     equalContribution: z.array(z.string()).default([]),
     corresponding: z.array(z.string()).default([]),
     note: z.string().optional(),
+    /** Position within the same year (lower first). Papers without it follow, by title. */
+    order: z.number().optional(),
     ...placeholderFields,
   }),
 });

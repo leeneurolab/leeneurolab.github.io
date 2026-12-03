@@ -16,3 +16,4 @@ affiliation: lab               # lab = this lab; prior = PI's earlier work
 selected: false                # true = featured paper (homepage Updates section, currently off)
 equalContribution: []          # names marked with a dagger
 corresponding: [Byeongjun Lee] # names marked with an asterisk
+# order: 1                     # position within the same year (lower first); omit for alphabetical

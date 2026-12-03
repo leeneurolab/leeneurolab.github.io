@@ -61,7 +61,12 @@ export async function getLabAuthorNames(): Promise<Set<string>> {
 
 export async function getPublications(): Promise<Publication[]> {
   const items = await getCollection('publications');
-  return items.sort((a, b) => b.data.year - a.data.year || a.data.title.localeCompare(b.data.title));
+  return items.sort(
+    (a, b) =>
+      b.data.year - a.data.year ||
+      (a.data.order ?? Infinity) - (b.data.order ?? Infinity) ||
+      a.data.title.localeCompare(b.data.title)
+  );
 }
 
 export function groupByYear<T extends { data: { year: number } }>(items: T[]) {

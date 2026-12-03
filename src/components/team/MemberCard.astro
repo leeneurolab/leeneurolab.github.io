@@ -4,6 +4,7 @@ import type { Member } from '@utils/content';
 import Figure from '@components/ui/Figure.astro';
 import PlaceholderBadge from '@components/ui/PlaceholderBadge.astro';
 import MemberLinks from '@components/team/MemberLinks.astro';
+import ArrowLink from '@components/ui/ArrowLink.astro';
 import { withBase } from '@utils/url';
 import { displayName } from '@utils/content';
 
@@ -45,6 +46,11 @@ const href = withBase(`/team/${member.id}`);
         </div>
       )
     }
+    <p class="member__more">
+      <ArrowLink href={`/team/${member.id}`}>
+        {featured ? 'Full profile and publications' : 'Profile'}
+      </ArrowLink>
+    </p>
     {d.placeholder && featured && <PlaceholderBadge note={d.placeholderNote} />}
   </div>
 </article>
@@ -108,5 +114,13 @@ const href = withBase(`/team/${member.id}`);
     margin-block: var(--space-3);
     font-size: var(--text-sm);
     color: var(--color-meta);
+  }
+
+  .member__more {
+    margin-top: var(--space-3);
+  }
+
+  .member--featured .member__more {
+    margin-top: var(--space-4);
   }
 </style>

@@ -22,8 +22,8 @@ to you.
   </ul>
   <p class="post__label">What to send</p>
   <ul>
-    <li><strong>CV</strong>, including research experience and a list of publications</li>
-    <li><strong>Cover letter</strong>, describing your previous research experience, the research questions you are interested in, and your research plans going forward</li>
+    <li><strong>Curriculum vitae (CV)</strong>, including research experience and a list of publications</li>
+    <li><strong>Cover letter (2 pages)</strong>, describing previous research accomplishments, research interests, and future research directions</li>
   </ul>
   <p>Send both as <strong>PDF</strong> files, with the subject line <code>[박사후연구원 지원_성명]</code> — that is, <code>[Postdoctoral applicant_Your name]</code>.</p>
 </details>
@@ -36,9 +36,9 @@ to you.
   </ul>
   <p class="post__label">What to send</p>
   <ul>
-    <li><strong>CV</strong></li>
-    <li><strong>Cover letter</strong>, describing why you are applying and the research questions you are interested in</li>
-    <li><strong>Academic transcripts</strong></li>
+    <li><strong>Curriculum vitae (CV)</strong></li>
+    <li><strong>Cover letter (approximately one page)</strong>, describing your research interests, motivation for joining the laboratory, and long-term career goals</li>
+    <li><strong>Academic transcripts from undergraduate</strong></li>
   </ul>
 </details>
 
@@ -52,8 +52,9 @@ to you.
   </ul>
   <p class="post__label">What to send</p>
   <ul>
-    <li><strong>CV</strong></li>
-    <li><strong>Cover letter</strong>, describing why you are applying and the research questions you are interested in</li>
+    <li><strong>Curriculum vitae (CV)</strong>, including research experience and technical skills</li>
+    <li><strong>Cover letter (approximately one page)</strong>, describing previous research, research interests, and career goals</li>
+    <li><strong>Graduate academic transcripts</strong></li>
   </ul>
 </details>
 
@@ -65,8 +66,9 @@ to you.
   </ul>
   <p class="post__label">What to send</p>
   <ul>
-    <li><strong>CV</strong></li>
-    <li><strong>Cover letter</strong>, describing why you are applying and the research questions you are interested in</li>
+    <li><strong>Curriculum vitae (CV)</strong></li>
+    <li><strong>Cover letter (approximately one page)</strong>, describing your motivation, research interests, and future career goals</li>
+    <li><strong>Undergraduate academic transcripts</strong></li>
   </ul>
 </details>
 

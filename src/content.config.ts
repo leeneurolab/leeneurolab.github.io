@@ -27,6 +27,12 @@ const research = defineCollection({
       summary: z.string(),
       order: z.number(),
       image: image().optional(),
+      /**
+       * Portrait version of `image`, shown on narrow screens. These figures are
+       * lettered panels side by side, which become unreadable on a phone;
+       * generate one with `?layout=stacked` (see scripts/research-figures.html).
+       */
+      imageMobile: image().optional(),
       imageAlt: z.string().optional(),
       imageCredit: z.string().optional(),
       keywords: z.array(z.string()).default([]),

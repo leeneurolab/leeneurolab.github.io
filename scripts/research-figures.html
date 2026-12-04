@@ -36,12 +36,26 @@
   <body>
     <canvas id="c"></canvas>
     <script>
-      const W = 2000,
+      let W = 2000,
         H = 1500;
-      const scene = Number(new URLSearchParams(location.search).get('scene') || 1);
+      const params = new URLSearchParams(location.search);
+      const scene = Number(params.get('scene') || 1);
+      /**
+       * `?layout=stacked` renders the phone version: the panels keep exactly the
+       * size they have in the wide figure, but sit in one column, so everything
+       * drawn inside a panel stays valid and the labels are far larger on a
+       * narrow screen. panels()/grid() resize the canvas to fit.
+       */
+      const stacked = params.get('layout') === 'stacked';
       const c = document.getElementById('c');
       c.width = W;
       c.height = H;
+      function resize(w, h) {
+        W = w;
+        H = h;
+        c.width = w;
+        c.height = h;
+      }
       const g = c.getContext('2d');
 
       /* palette — matches src/styles/tokens.css */
@@ -191,53 +205,63 @@
       const SAFE_T = 190,
         SAFE_B = 1310;
       function panels(n, title) {
+        const x0 = 92,
+          gap = 34,
+          /* panel size is always the one from the wide 2000px figure */
+          pw = (2000 - 184 - gap * (n - 1)) / n,
+          ph = SAFE_B - (SAFE_T + 92) - 110;
+        let py = SAFE_T + 92;
+        if (stacked) {
+          py = 150;
+          resize(pw + 184, py + n * ph + (n - 1) * gap + 60);
+        }
         g.fillStyle = '#ffffff';
         g.fillRect(0, 0, W, H);
-        txt(title, W / 2, SAFE_T + 34, {
+        txt(title, W / 2, stacked ? 76 : SAFE_T + 34, {
           size: 30,
           weight: 700,
           col: INK,
           caps: true,
           track: 3,
         });
-        const x0 = 92,
-          total = W - 184,
-          gap = 34,
-          pw = (total - gap * (n - 1)) / n,
-          py = SAFE_T + 92,
-          ph = SAFE_B - py - 110;
         const out = [];
         for (let i = 0; i < n; i++) {
-          const px = x0 + i * (pw + gap);
-          rrect(px, py, pw, ph, 3, '#ffffff', RULE, 2);
-          out.push({ x: px, y: py, w: pw, h: ph, cx: px + pw / 2 });
+          const px = stacked ? x0 : x0 + i * (pw + gap);
+          const pyy = stacked ? py + i * (ph + gap) : py;
+          rrect(px, pyy, pw, ph, 3, '#ffffff', RULE, 2);
+          out.push({ x: px, y: pyy, w: pw, h: ph, cx: px + pw / 2 });
         }
         return out;
       }
       /* n x 2 grid of panels (used for the four entry routes) */
       function grid(title) {
+        const x0 = 92,
+          gap = 30,
+          pw = (2000 - 184 - gap) / 2,
+          ph = (SAFE_B - (SAFE_T + 88) - 40 - gap) / 2;
+        let py = SAFE_T + 88;
+        if (stacked) {
+          py = 150;
+          resize(pw + 184, py + 4 * ph + 3 * gap + 60);
+        }
         g.fillStyle = '#ffffff';
         g.fillRect(0, 0, W, H);
-        txt(title, W / 2, SAFE_T + 34, {
+        txt(title, W / 2, stacked ? 76 : SAFE_T + 34, {
           size: 30,
           weight: 700,
           col: INK,
           caps: true,
           track: 3,
         });
-        const x0 = 92,
-          gap = 30,
-          pw = (W - 184 - gap) / 2,
-          py = SAFE_T + 88,
-          ph = (SAFE_B - py - 40 - gap) / 2;
         const out = [];
-        for (let r = 0; r < 2; r++)
-          for (let i = 0; i < 2; i++) {
-            const px = x0 + i * (pw + gap),
-              pyy = py + r * (ph + gap);
-            rrect(px, pyy, pw, ph, 3, '#ffffff', RULE, 2);
-            out.push({ x: px, y: pyy, w: pw, h: ph, cx: px + pw / 2, cy: pyy + ph / 2 });
-          }
+        for (let k = 0; k < 4; k++) {
+          const r = k >> 1,
+            i = k & 1;
+          const px = stacked ? x0 : x0 + i * (pw + gap);
+          const pyy = stacked ? py + k * (ph + gap) : py + r * (ph + gap);
+          rrect(px, pyy, pw, ph, 3, '#ffffff', RULE, 2);
+          out.push({ x: px, y: pyy, w: pw, h: ph, cx: px + pw / 2, cy: pyy + ph / 2 });
+        }
         return out;
       }
       function head(p, letter, heading) {

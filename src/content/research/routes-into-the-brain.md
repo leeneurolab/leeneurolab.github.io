@@ -4,6 +4,7 @@ summary: A cytokine raised in the body has to cross into the brain. Which route 
 order: 2
 # Original schematic diagram (scripts/research-figures.html, scene 2). Explanatory artwork, not data.
 image: ../../assets/images/research/routes-into-the-brain.png
+imageMobile: ../../assets/images/research/routes-into-the-brain-stacked.png
 imageAlt: "Schematic in four panels of candidate entry routes for a peripheral cytokine: loosened tight junctions in the blood-brain barrier, local release by resident immune cells in the cerebrospinal fluid of the subarachnoid space, passage across the choroid plexus epithelium, and leaky capillaries at circumventricular organs"
 keywords:
   - Immune-to-brain routes

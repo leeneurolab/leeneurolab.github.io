@@ -4,6 +4,7 @@ summary: Inflammatory signals turn anxiety and depression on and anti-inflammato
 order: 3
 # Original schematic diagram (scripts/research-figures.html, scene 3). Explanatory artwork, not data.
 image: ../../assets/images/research/the-anxiety-switch.png
+imageMobile: ../../assets/images/research/the-anxiety-switch-stacked.png
 imageAlt: "Schematic in two panels: time courses in which IL-17A rises at the onset of inflammation and IL-10 at its resolution, with an anxiety / depression bar switching from on to off and a dashed marker for the case where it stays on; and skin inflammation, bacterial challenge and viral infection converging on IL-17RA-positive neurons in the amygdala, leading to anxiety and depression"
 keywords:
   - Amygdala

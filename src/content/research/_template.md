@@ -5,6 +5,7 @@ title: Topic Title
 summary: One sentence shown on the homepage and research overview.
 order: 4                      # position in lists (1 = first)
 # image: ../../assets/images/research/my-image.jpg   # path relative to this file
+# imageMobile: ../../assets/images/research/my-image-stacked.png  # portrait version for phones (optional)
 # imageAlt: Describe the image for screen readers
 # imageCredit: Image credit / rights holder
 keywords:

@@ -4,6 +4,7 @@ summary: In immune cells a cytokine receptor works through transcription, over h
 order: 1
 # Original schematic diagram (scripts/research-figures.html, scene 1). Explanatory artwork, not data.
 image: ../../assets/images/research/how-neurons-read-cytokines.png
+imageMobile: ../../assets/images/research/how-neurons-read-cytokines-stacked.png
 imageAlt: "Schematic in two panels: in an immune cell, IL-17A binding IL-17RA acts through Act1 and TRAF6 to drive transcription in the nucleus, labelled slow gene expression; in a neuron, the same receptor raises the firing rate through an unknown fast step marked with a question mark and an ion channel, labelled fast excitability"
 keywords:
   - Cytokine signaling in neurons

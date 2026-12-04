@@ -26,4 +26,63 @@ const { Content } = await render(page);
   .join {
     padding-top: var(--space-8);
   }
+
+  /* Open positions: each one opens on click (<details> in src/content/pages/join.md) */
+  .join :global(.post) {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .join :global(.post:last-of-type) {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .join :global(.post > summary) {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-block: var(--space-4);
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-ink);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .join :global(.post > summary::-webkit-details-marker) {
+    display: none;
+  }
+
+  /* A small marker that turns when the section opens */
+  .join :global(.post > summary::before) {
+    content: '+';
+    order: 2;
+    margin-left: auto;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    color: var(--color-accent);
+  }
+
+  .join :global(.post[open] > summary::before) {
+    content: '−';
+  }
+
+  .join :global(.post > summary:hover) {
+    color: var(--color-accent);
+  }
+
+  .join :global(.post > *:not(summary)) {
+    margin-top: var(--space-3);
+  }
+
+  .join :global(.post > *:last-child) {
+    margin-bottom: var(--space-5);
+  }
+
+  .join :global(.post__label) {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-meta);
+  }
 </style>

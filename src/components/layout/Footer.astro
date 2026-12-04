@@ -31,6 +31,7 @@ const year = new Date().getFullYear();
     <div>
       <p class="label">Contact</p>
       <address class="footer__contact">
+        {contact.office && <span>{contact.office}</span>}
         {
           contact.address ? (
             contact.address.map((line) => <span>{line}</span>)

@@ -126,6 +126,16 @@ const items = navigation.map((item) => ({
     backdrop-filter: saturate(1.2) blur(6px);
   }
 
+  /*
+   * backdrop-filter makes the header a containing block for `position: fixed`
+   * descendants, which would clip the open menu panel to the header's own
+   * height. Drop it while the menu is open; the header is opaque then anyway.
+   */
+  .header.is-open {
+    background: var(--color-bg);
+    backdrop-filter: none;
+  }
+
   .header__inner {
     display: flex;
     align-items: center;

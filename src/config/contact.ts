@@ -9,7 +9,7 @@ export interface ContactConfig {
   phone: string | null;
   /** Address lines, top to bottom. */
   address: string[] | null;
-  /** Building / room for visitors; shown above the address in the footer. */
+  /** Building / room for visitors; shown under the address in the footer. */
   office: string | null;
   /** Link to an online map (Naver, Kakao, Google). */
   mapUrl: string | null;
@@ -34,7 +34,7 @@ export const contact: ContactConfig = {
     '5, Hwarang-ro 14-gil, Seongbuk-gu',
     'Seoul 02792, Republic of Korea',
   ],
-  office: 'Room L7413',
+  office: 'L7413',
   mapUrl: null,
   directions: null,
   links: {

@@ -31,7 +31,6 @@ const year = new Date().getFullYear();
     <div>
       <p class="label">Contact</p>
       <address class="footer__contact">
-        {contact.office && <span>{contact.office}</span>}
         {
           contact.address ? (
             contact.address.map((line) => <span>{line}</span>)
@@ -39,14 +38,15 @@ const year = new Date().getFullYear();
             <span class="footer__ph">[Placeholder] Address to be added</span>
           )
         }
+        {contact.office && <span>Office: {contact.office}</span>}
         {
           contact.email ? (
-            <a href={`mailto:${contact.email}`}>{contact.email}</a>
+            <a href={`mailto:${contact.email}`}>Email: {contact.email}</a>
           ) : (
             <span class="footer__ph">[Placeholder] Email to be added</span>
           )
         }
-        {contact.phone && <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}>Tel. {contact.phone}</a>}
+        {contact.phone && <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}>Phone: {contact.phone}</a>}
       </address>
     </div>
 
